@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { FaChevronUp } from "react-icons/fa";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -8,23 +8,54 @@ import ProjectsGrid from "./components/ProjectsGrid";
 import Contact from "./components/Contact";
 import CaseStudy from "./components/CaseStudy";
 import { projects } from "./data/projects";
-import { getPortfolioView } from "./utils/portfolioNavigation";
+import { getPortfolioView, targetsBelowHero } from "./utils/portfolioNavigation";
 
 const caseProjects = projects.filter((project) => project.caseStudy);
+
+// Reloads and history traversals restore an earlier scroll position, which
+// needs the full page height as soon as the document renders.
+const restoresScrollPosition = () => {
+  const type = performance.getEntriesByType?.("navigation")[0]?.type;
+  return type === "reload" || type === "back_forward";
+};
 
 export default function App() {
   const [showTop, setShowTop] = useState(false);
   const [hash, setHash] = useState(() => window.location.hash);
+  // The sections below the hero are mounted just after the first paint, so a
+  // phone can show the introduction without first rendering the whole page.
+  const [belowHeroReady, setBelowHeroReady] = useState(
+    () => targetsBelowHero(window.location.hash) || restoresScrollPosition(),
+  );
   const view = getPortfolioView(hash);
   const detailView = view.type === "case-study";
   const detailProject = detailView ? caseProjects.find((project) => project.id === view.id) : null;
   const nextProject = detailProject ? caseProjects[(caseProjects.indexOf(detailProject) + 1) % caseProjects.length] : null;
 
   useEffect(() => {
-    const onHashChange = () => setHash(window.location.hash);
+    const onHashChange = () => {
+      const nextHash = window.location.hash;
+      // Render a requested section in the same update that scrolls to it.
+      if (targetsBelowHero(nextHash)) setBelowHeroReady(true);
+      setHash(nextHash);
+    };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  useEffect(() => {
+    if (belowHeroReady) return undefined;
+    let timer = 0;
+    // Wait until the frame with the hero is painted, then render the rest as an
+    // interruptible transition so input is not blocked by one long task.
+    const frame = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => startTransition(() => setBelowHeroReady(true)), 0);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [belowHeroReady]);
 
   useEffect(() => {
     document.title = detailView
@@ -222,17 +253,19 @@ export default function App() {
 
       <div className="site-backdrop fixed inset-0 -z-10" />
 
-      <Navbar detailView={detailView} />
+      <Navbar detailView={detailView} sectionsReady={belowHeroReady} />
 
       <main>
         {detailView ? (detailProject
           ? <CaseStudy key={detailProject.id} project={detailProject} nextProject={nextProject} />
           : <section className="case-detail section-shell"><h1 id="detail-title" tabIndex={-1} className="section-title">Case study not found.</h1><a href="#featured" className="detail-back">Browse the projects →</a></section>) : <>
         <Hero />
+        {belowHeroReady && <>
         <ProjectsGrid />
         <Coursework />
         <PortfolioAssistant />
         <Contact />
+        </>}
         </>}
       </main>
 

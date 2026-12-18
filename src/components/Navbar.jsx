@@ -32,7 +32,7 @@ const sectionToNav = {
   contact: "contact",
 };
 
-export default function Navbar({ detailView = false }) {
+export default function Navbar({ detailView = false, sectionsReady = true }) {
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState("home");
   const [scrolled, setScrolled] = useState(false);
@@ -81,7 +81,9 @@ export default function Navbar({ detailView = false }) {
           current = id;
         }
       }
+      // While only the hero is rendered, a short page must not select Contact.
       const isAtPageEnd =
+        document.getElementById("contact") !== null &&
         window.scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 8;
       const next = isAtPageEnd ? "contact" : sectionToNav[current] || current;
@@ -95,13 +97,14 @@ export default function Navbar({ detailView = false }) {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    // Also re-run once the sections below the hero have been mounted.
     updateFromScroll();
     return () => {
       window.cancelAnimationFrame(animationFrame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [sectionsReady]);
 
   useEffect(() => {
     const animationFrame = window.requestAnimationFrame(updateIndicator);
