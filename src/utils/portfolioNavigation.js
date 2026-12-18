@@ -11,6 +11,12 @@ export function getPortfolioView(hash) {
   return { type: "home" };
 }
 
+// Whether a URL fragment names something on the home page below the hero, such
+// as a section, project, or course year. Case-study routes are separate views.
+export function targetsBelowHero(hash) {
+  return /^#(?!home$|\/)./.test(hash);
+}
+
 export function openDisclosuresForTarget(target) {
   const ancestors = [];
   let disclosure = target.closest("details");
