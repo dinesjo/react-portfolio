@@ -480,6 +480,10 @@ h1[tabindex="-1"]:focus { outline: none; }
   aspect-ratio: 16 / 10;
 }
 
+#project-bibellandskap .project-card-image img {
+  object-position: center 20%;
+}
+
 .section-eyebrow {
   display: inline-flex;
   align-items: center;

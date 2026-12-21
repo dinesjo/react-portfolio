@@ -101,6 +101,7 @@ const projectMedia = {
   bibellandskap: {
     image: bibellandskapCard,
     imageFull: bibellandskapFull,
+    imageAlt: "A laptop on a kitchen table shows Bible Map with Jerusalem selected and Scripture references beside the map.",
   },
   "ai-diary": {
     image: aiDiaryCard,
