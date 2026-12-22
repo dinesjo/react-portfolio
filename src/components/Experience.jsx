@@ -4,27 +4,32 @@ import { projectRecords } from "../data/projectRecords";
 import Coursework from "./Coursework";
 import "./Experience.css";
 
-const professionalProjects = projectRecords.filter(
-  (project) => project.context === "Professional" && project.organization,
-);
-const organizations = [...new Set(professionalProjects.map((project) => project.organization))];
-
-function ProjectHistory({ organization }) {
-  const projects = professionalProjects.filter((project) => project.organization === organization);
+function EmployerHistory({ employer, roles }) {
+  const projects = projectRecords.filter((project) => project.organization === employer);
 
   return (
     <div className="experience-previous">
-      <h3>{organization}</h3>
-      <ul>
+      <h3>{employer}</h3>
+      <ul className="experience-roles">
+        {roles.map(({ title, period, description }) => (
+          <li key={title}>
+            <div className="experience-heading">
+              <h4>{title}</h4>
+              <span>{period}</span>
+            </div>
+            <p className="experience-scope">{description}</p>
+          </li>
+        ))}
+      </ul>
+      <ul className="experience-projects" aria-label={`Projects at ${employer}`}>
         {projects.map((project) => (
-          <li key={project.id} className="experience-heading">
+          <li key={project.id}>
             <a
               className="experience-link"
               href={project.caseStudy ? `#/work/${project.id}` : `#project-${project.id}`}
             >
               {project.title} <FiArrowRight aria-hidden="true" />
             </a>
-            <span>{project.date.replace(" - ", " – ")}</span>
           </li>
         ))}
       </ul>
@@ -33,7 +38,7 @@ function ProjectHistory({ organization }) {
 }
 
 export default function Experience() {
-  const { employment, role, about } = profile;
+  const { employment, role, previousEmployers, about, interests } = profile;
 
   return (
     <>
@@ -50,10 +55,10 @@ export default function Experience() {
             <span>{employment.start} – Present</span>
           </div>
           <p className="experience-focus">{role}</p>
-          <p className="experience-scope">{employment.scope}</p>
+          <p className="experience-scope">{employment.dailyWork}</p>
 
-          {organizations.map((organization) => (
-            <ProjectHistory key={organization} organization={organization} />
+          {previousEmployers.map(({ employer, roles }) => (
+            <EmployerHistory key={employer} employer={employer} roles={roles} />
           ))}
         </div>
       </section>
@@ -67,7 +72,10 @@ export default function Experience() {
         className="experience-row section-shell"
       >
         <h2 className="editorial-title" id="about-title">About<span>.</span></h2>
-        <p className="experience-bio">{about}</p>
+        <div className="experience-bio">
+          <p>{about}</p>
+          <p>{interests}</p>
+        </div>
       </section>
     </>
   );

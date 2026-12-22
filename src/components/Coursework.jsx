@@ -49,7 +49,7 @@ function CourseSummary({ children }) {
 }
 
 export default function Coursework() {
-  const { institution, graduation } = profile.education;
+  const { institution, degree, programme, period } = profile.education;
 
   return (
     <section
@@ -62,8 +62,10 @@ export default function Coursework() {
       <div>
         <div className="experience-heading">
           <h3>{institution}</h3>
-          <span>{graduation}</span>
+          <span>{period}</span>
         </div>
+        <p className="experience-focus">{degree}</p>
+        <p className="experience-scope" lang="sv">{programme}</p>
         <div className="education-theses">
           <a className="experience-link" href="#/work/master-thesis-kgqa">
             Master’s thesis <FiArrowRight aria-hidden="true" />
