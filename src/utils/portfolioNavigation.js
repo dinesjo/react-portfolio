@@ -1,32 +1,34 @@
-export function focusSection(event) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const href = event.currentTarget.getAttribute("href");
-  if (!href?.startsWith("#") || href.startsWith("#/")) return;
-  const target = document.getElementById(href.slice(1));
-  target?.focus({ preventScroll: true });
+export const projectContexts = ["All", "Professional", "Personal", "Academic"];
+
+export function archiveHref(filter = "All", projectId) {
+  const params = new URLSearchParams();
+  if (filter !== "All") params.set("filter", filter);
+  if (projectId) params.set("project", projectId);
+  const query = params.toString();
+  return query ? `#/projects?${query}` : "#/projects";
 }
 
-export function getPortfolioView(hash) {
-  if (hash.startsWith("#/work/")) return { type: "case-study", id: hash.slice(7) };
-  return { type: "home" };
-}
-
-// Whether a URL fragment names something on the home page below the hero, such
-// as a section, project, or course year. Case-study routes are separate views.
-export function targetsBelowHero(hash) {
-  return /^#(?!home$|\/)./.test(hash);
+// Hash routes also work on static hosts. Only accept published filter names.
+export function getPortfolioView(hash, featured = []) {
+  const [path, query] = hash.split("?");
+  const params = new URLSearchParams(query);
+  const filter = projectContexts.includes(params.get("filter")) ? params.get("filter") : "All";
+  if (path.startsWith("#/work/")) {
+    return { type: "case-study", id: path.slice(7), filter, fromArchive: params.has("filter") };
+  }
+  if (path === "#/projects" || path === "#projects") {
+    return { type: "archive", filter, id: params.get("project") };
+  }
+  if (path.startsWith("#project-")) {
+    const id = path.slice(9);
+    if (!featured.some((item) => item.id === id)) return { type: "archive", filter: "All", id };
+  }
+  if (path === "#assistant") return { type: "assistant" };
+  return { type: "home", id: path.slice(1) || "home" };
 }
 
 export function openDisclosuresForTarget(target) {
-  const ancestors = [];
-  let disclosure = target.closest("details");
-  while (disclosure) {
-    ancestors.unshift(disclosure);
-    disclosure = disclosure.parentElement?.closest("details");
+  for (let node = target.closest("details"); node; node = node.parentElement?.closest("details")) {
+    node.open = true;
   }
-  ancestors.forEach((element) => {
-    element.open = true;
-    // Animated disclosures finish synchronously before callers scroll or focus.
-    element.dispatchEvent(new Event("portfolio:open-disclosure"));
-  });
 }

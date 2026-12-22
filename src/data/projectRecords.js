@@ -8,11 +8,12 @@ export const projectRecords = [
     description:
       "A speech-first work diary for Bravida technicians, using Azure Speech transcription and LLM summaries to turn short spoken check-ins into structured daily notes.",
     featuredDescription:
-      "I built an internal tool that turns Bravida technicians’ spoken updates into structured daily notes.",
+      "I built a tool that turns spoken updates into daily notes for Bravida technicians to review before saving.",
     technologies: ["React", "Material UI", "TypeScript", "Azure", "Azure Speech"],
     methods: ["Field reporting", "Speech-to-text", "LLM summaries"],
     category: "Web",
     context: "Professional",
+    organization: "Bravida",
     links: {},
     date: "November 2024 - June 2026",
     isPrivate: true,
@@ -31,7 +32,7 @@ export const projectRecords = [
     description:
       "A Blazor and ASP.NET PWA for browsing, rating, and saving snus products, with Supabase-backed auth/data, search filters, social reviews, favorites, and wishlists.",
     featuredDescription:
-      "A hobby app for my friends and me to browse snus, keep ratings, and share reviews. I built it to learn more about web development and make something fun to use.",
+      "A full-stack app I built for friends to browse snus, keep personal ratings and share reviews.",
     technologies: ["ASP.NET", "Blazor", "C#", "Supabase", "SQL", "Tailwind CSS", "Docker"],
     methods: ["Product discovery", "Personal ratings", "Social reviews"],
     category: "Web",
@@ -56,7 +57,7 @@ export const projectRecords = [
     description:
       "Master’s thesis comparing dense RAG, hybrid lexical-semantic RAG, and a bounded SPARQL graph agent for truck-component compatibility questions over Traton’s MAZE knowledge graph.",
     featuredDescription:
-      "For my master’s thesis, I built and compared three ways to answer a practical question: can these truck components be used together?",
+      "In my master’s thesis, hybrid retrieval correctly judged truck component compatibility on 96.4% of 280 benchmark questions.",
     technologies: ["Python", "SPARQL", "GraphDB", "Qdrant", "Amazon Bedrock"],
     methods: ["Knowledge graphs", "RAG", "Hybrid retrieval", "LLM evaluation", "Text-to-SPARQL"],
     category: "Research",
@@ -200,6 +201,7 @@ export const projectRecords = [
     methods: ["Azure log lookup", "Order tracing", "Support automation"],
     category: "Web",
     context: "Professional",
+    organization: "Bravida",
     links: {},
     date: "June 2023 - August 2024",
     isPrivate: true,
@@ -249,6 +251,10 @@ export const projectRecords = [
   },
   {
     id: "vim",
+    caseStudy: caseStudies.vim,
+    featuredDescription:
+      "A browser-based trainer for practicing Vim commands with a live editor, visual feedback and guided examples.",
+    featured: true,
     timeline: { start: "2025-07", end: null },
     title: "Interactive Vim Motions Guide",
     description:
@@ -262,7 +268,7 @@ export const projectRecords = [
       github: "https://github.com/dinesjo/vim-motions",
     },
     date: "July 2025 - Present",
-    priority: 2,
+    priority: 1,
   },
   {
     id: "habitgrower",

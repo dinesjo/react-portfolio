@@ -11,6 +11,25 @@ function label(id) {
 
 export const imperfectCases = [
   {
+    id: 'degree-and-work-history',
+    question: 'What did Linus study at KTH, which roles did he hold at Bravida and what language does he use at AMF?',
+    checks: (answer) => ({
+      degree: /computer science and engineering/i.test(answer),
+      roles: /software engineer/i.test(answer) && /automation trainee/i.test(answer) && /junior automation developer/i.test(answer),
+      currentLanguage: /Kotlin/i.test(answer),
+      profileCitation: cites(answer, 'profile:linus-dinesjo'),
+    }),
+  },
+  {
+    id: 'amf-official-title-and-start',
+    question: 'What is Linus’s official job title at AMF and when did he start there?',
+    checks: (answer) => ({
+      officialTitle: /test automation engineer/i.test(answer),
+      startDate: /August 2026/i.test(answer),
+      profileCitation: cites(answer, 'profile:linus-dinesjo'),
+    }),
+  },
+  {
     id: 'ai-diary-development-and-collaboration',
     question: 'Was AI-Diary built by a team of developers, or did Linus develop it alone? Who else contributed?',
     checks: (answer) => ({

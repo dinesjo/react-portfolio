@@ -67,6 +67,7 @@ const projectMedia = {
   snuskoll: {
     image: snuskollCard,
     imageFull: snuskollFull,
+    imageAlt: "The SnusKoll product catalog and ratings interface.",
     icon: snuskollLogo,
   },
   "s3k-interrupts": {
@@ -106,7 +107,7 @@ const projectMedia = {
   "ai-diary": {
     image: aiDiaryCard,
     imageFull: aiDiaryFull,
-    showFeaturedNote: false,
+    imageAlt: "Two phones showing the work order and voice diary screens for Bravida technicians.",
   },
   logportal: {
     image: logportalCard,
@@ -123,6 +124,7 @@ const projectMedia = {
   vim: {
     image: vimCard,
     imageFull: vimFull,
+    imageAlt: "A Vim lesson with the code editor beside the command guide.",
   },
   habitgrower: {
     image: habitGrowerCard,
@@ -180,7 +182,6 @@ export const projects = projectRecords.map(({ id, title, highlights, ...content 
     ...(imagePreviewBackground ? { imagePreviewBackground } : {}),
     ...(icon ? { icon } : {}),
     ...content,
-    showFeaturedNote: projectMedia[id].showFeaturedNote !== false,
     ...(imageOverlayTone ? { imageOverlayTone } : {}),
     ...(featuredImageFit ? { featuredImageFit } : {}),
     ...(imageFrame ? { imageFrame } : {}),
@@ -189,6 +190,7 @@ export const projects = projectRecords.map(({ id, title, highlights, ...content 
   };
 });
 
-export const featuredProjects = projects.filter((p) => p.priority === 1);
-
-export const projectContexts = ["All", "Professional", "Personal", "Academic"];
+const featuredOrder = ["ai-diary", "master-thesis-kgqa", "vim", "snuskoll"];
+export const featuredProjects = projects
+  .filter((project) => project.priority === 1)
+  .sort((a, b) => featuredOrder.indexOf(a.id) - featuredOrder.indexOf(b.id));

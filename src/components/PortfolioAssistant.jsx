@@ -1,3 +1,4 @@
+import "./Assistant.css";
 import {
   lazy,
   Suspense,
@@ -22,15 +23,11 @@ import {
   MAX_ASSISTANT_HISTORY_MESSAGES,
   MAX_ASSISTANT_QUESTION_CHARACTERS,
 } from "../data/assistantLimits";
-import SectionIntro from "./SectionIntro";
 import AnimatedDisclosure, { DisclosureIndicator } from "./AnimatedDisclosure";
 import AssistantStage from "./AssistantStage";
 import PrimaryButton from "./PrimaryButton";
 import InteractiveArrow from "./InteractiveArrow";
-import { openDisclosuresForTarget } from "../utils/portfolioNavigation";
-
 const REQUEST_TIMEOUT_MS = 45_000;
-const SOURCE_REVEAL_MAX_FRAMES = 30;
 const TRANSCRIPT_FOLLOW_THRESHOLD = 72;
 
 const STREAM_STATUS = "Writing an answer from the portfolio…";
@@ -80,12 +77,11 @@ function normalizeSources(value) {
     });
 }
 
-function sourceLinkProps(source, onSourceClick) {
+function sourceLinkProps(source) {
   const isExternal = /^https?:\/\//i.test(source.href);
 
   return {
     href: source.href,
-    onClick: (event) => onSourceClick(event, source.href),
     target: isExternal ? "_blank" : undefined,
     rel: isExternal ? "noopener noreferrer" : undefined,
   };
@@ -105,7 +101,7 @@ function AssistantAnswer({ content, streaming = false }) {
   );
 }
 
-function AssistantSources({ sources, onSourceClick }) {
+function AssistantSources({ sources }) {
   return (
     <AnimatedDisclosure className="assistant-source-block" summaryClassName="assistant-source-summary"
       summary={(expanded) => <>
@@ -141,7 +137,7 @@ function AssistantSources({ sources, onSourceClick }) {
                 <m.a
                   className="assistant-source-card"
                   initial={false} animate="rest" whileHover="hover" whileFocus="hover" whileTap="pressed"
-                  {...sourceLinkProps(source, onSourceClick)}
+                  {...sourceLinkProps(source)}
                   aria-label={accessibleSourceLabel}
                 >
                   {sourceContent}
@@ -241,63 +237,6 @@ function presentChatError(error, didTimeOut) {
   };
 }
 
-function scheduleSourceReveal(href, { replaceHistory = false } = {}) {
-  if (!href.startsWith("#") || href.length < 2) return () => {};
-
-  const targetId = href.slice(1);
-  window.dispatchEvent(
-    new CustomEvent("portfolio:reveal-source", { detail: { targetId } }),
-  );
-
-  let animationFrame = 0;
-  let attempts = 0;
-  let cancelled = false;
-
-  const revealWhenReady = () => {
-    if (cancelled) return;
-
-    const target = document.getElementById(targetId);
-    if (!target) {
-      attempts += 1;
-      if (attempts < SOURCE_REVEAL_MAX_FRAMES) {
-        animationFrame = window.requestAnimationFrame(revealWhenReady);
-      }
-      return;
-    }
-
-    openDisclosuresForTarget(target);
-
-    if (replaceHistory) window.history.replaceState(null, "", href);
-    target.scrollIntoView({
-      block: "center",
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
-    target.focus({ preventScroll: true });
-    target.classList.add("assistant-source-target");
-    const clearHighlight = (event) => {
-      if (
-        event.target !== target ||
-        event.animationName !== "assistant-source-flash"
-      ) {
-        return;
-      }
-
-      target.classList.remove("assistant-source-target");
-      target.removeEventListener("animationend", clearHighlight);
-    };
-    target.addEventListener("animationend", clearHighlight);
-  };
-
-  animationFrame = window.requestAnimationFrame(revealWhenReady);
-
-  return () => {
-    cancelled = true;
-    window.cancelAnimationFrame(animationFrame);
-  };
-}
-
 export default function PortfolioAssistant() {
   const [health, setHealth] = useState({
     status: "checking",
@@ -315,18 +254,12 @@ export default function PortfolioAssistant() {
   const transcriptRef = useRef(null);
   const questionInputRef = useRef(null);
   const inputFocusFrameRef = useRef(null);
-  const sourceRevealCancelRef = useRef(null);
   const messageSequenceRef = useRef(0);
   const streamTimerRef = useRef(null);
   const isFollowingRef = useRef(true);
   const mountedRef = useRef(false);
   const reducedMotion = useReducedMotion();
   const isLoading = activeAnswer !== null;
-
-  const beginSourceReveal = useCallback((href, options) => {
-    sourceRevealCancelRef.current?.();
-    sourceRevealCancelRef.current = scheduleSourceReveal(href, options);
-  }, []);
 
   const checkHealth = useCallback(async () => {
     healthControllerRef.current?.abort();
@@ -393,20 +326,6 @@ export default function PortfolioAssistant() {
     desktopInput.addEventListener("change", updateKeyboardHint);
     return () => desktopInput.removeEventListener("change", updateKeyboardHint);
   }, []);
-
-  useEffect(() => {
-    const revealCurrentHash = () => {
-      if (/^#(?:project-|courses-year-)/.test(window.location.hash)) beginSourceReveal(window.location.hash);
-    };
-
-    revealCurrentHash();
-    window.addEventListener("hashchange", revealCurrentHash);
-
-    return () => {
-      window.removeEventListener("hashchange", revealCurrentHash);
-      sourceRevealCancelRef.current?.();
-    };
-  }, [beginSourceReveal]);
 
   useEffect(() => {
     if (messages.length === 0 && !isLoading) return;
@@ -728,13 +647,6 @@ export default function PortfolioAssistant() {
     });
   };
 
-  const handleSourceClick = (event, href) => {
-    if (!href.startsWith("#")) return;
-
-    event.preventDefault();
-    beginSourceReveal(href, { replaceHistory: true });
-  };
-
   const handleQuestionKeyDown = (event) => {
     if (isLoading || health.status !== "configured") return;
 
@@ -766,19 +678,12 @@ export default function PortfolioAssistant() {
       aria-labelledby="assistant-title"
     >
       <div className="section-shell">
-        <SectionIntro
-          eyebrow="Portfolio Q&A"
-          title="Ask about the work."
-          titleId="assistant-title"
-          className="assistant-section-intro mb-8"
-        >
-          Ask about my current work at AMF, projects, research, or completed
-          KTH coursework. Answers link back to the relevant parts of this page.
-        </SectionIntro>
-
+        <a className="text-link" href="#featured">Back to selected work</a>
+        <h1 className="editorial-title mt-5" id="assistant-title">Ask about the work<span>.</span></h1>
+        <p className="mt-4 mb-8">Ask about my work at AMF, projects, research or KTH coursework.</p>
         <div
           id="assistant-panel"
-          className="assistant-shell surface-card reveal"
+          className="assistant-shell"
           data-reveal="trace"
           data-conversation={hasConversation ? "true" : "false"}
         >
@@ -835,7 +740,6 @@ export default function PortfolioAssistant() {
                       >
                         <AssistantSources
                           sources={message.sources}
-                          onSourceClick={handleSourceClick}
                         />
                       </m.div>
                     )}
