@@ -42,7 +42,7 @@ function buildProfileChunk() {
     ],
     text: [
       `Name: ${profile.name}.`,
-      `Role: ${profile.role}.`,
+      `Current job title: ${profile.role} at ${profile.employment.employer} since ${profile.employment.start}.`,
       `Headline: ${profile.headline}`,
       `Public summary: ${profile.summary}`,
       `About: ${profile.about}`,

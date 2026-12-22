@@ -11,6 +11,15 @@ function label(id) {
 
 export const imperfectCases = [
   {
+    id: 'amf-official-title-and-start',
+    question: 'What is Linus’s official job title at AMF and when did he start there?',
+    checks: (answer) => ({
+      officialTitle: /test automation engineer/i.test(answer),
+      startDate: /August 2026/i.test(answer),
+      profileCitation: cites(answer, 'profile:linus-dinesjo'),
+    }),
+  },
+  {
     id: 'ai-diary-development-and-collaboration',
     question: 'Was AI-Diary built by a team of developers, or did Linus develop it alone? Who else contributed?',
     checks: (answer) => ({

@@ -78,7 +78,8 @@ test("carries the published introduction and background into ASK", () => {
   const { context, sources } = buildFullPortfolioContext();
   const source = sources.find((item) => item.type === "profile");
   const block = context.split(`[${source.citation}]\n`)[1].split(`[/${source.citation}]`)[0];
-  for (const text of [profile.role, profile.headline, profile.summary, profile.about, profile.education.summary]) {
+  const employment = `${profile.role} at ${profile.employment.employer} since ${profile.employment.start}`;
+  for (const text of [employment, profile.headline, profile.summary, profile.about, profile.education.summary]) {
     assert.ok(block.includes(text), `Missing published profile fact: ${text}`);
   }
 });

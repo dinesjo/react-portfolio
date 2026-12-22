@@ -1,6 +1,6 @@
 export const profile = {
   name: "Linus Dinesjö",
-  role: "Full-stack development at AMF",
+  role: "Test Automation Engineer",
   headline: "Full-stack developer building software for complex workflows.",
   summary:
     "At AMF, I build tools that help actuaries test insurance systems. My work also spans applied AI and interactive web apps.",
@@ -16,6 +16,7 @@ export const profile = {
   },
   employment: {
     employer: "AMF",
+    start: "August 2026",
     focusAreas: ["Full-stack development", "Test automation"],
     summary: "Full-stack development and test automation at AMF.",
     description:

@@ -33,7 +33,7 @@ function ProjectHistory({ organization }) {
 }
 
 export default function Experience() {
-  const { employment, about } = profile;
+  const { employment, role, about } = profile;
 
   return (
     <>
@@ -47,9 +47,9 @@ export default function Experience() {
         <div>
           <div className="experience-heading">
             <h3>{employment.employer}</h3>
-            <span>Current</span>
+            <span>{employment.start} – Present</span>
           </div>
-          <p className="experience-focus">{employment.focusAreas.join(" · ")}</p>
+          <p className="experience-focus">{role}</p>
           <p className="experience-scope">{employment.scope}</p>
 
           {organizations.map((organization) => (
