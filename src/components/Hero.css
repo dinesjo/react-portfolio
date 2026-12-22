@@ -1,0 +1,146 @@
+.hero-portrait__image {
+  height: 100%;
+  mask-image:
+    var(--portrait-horizontal-fade, linear-gradient(to right, transparent, #000 16%, #000 84%, transparent)),
+    linear-gradient(to bottom, transparent, #000 14%, #000 70%, transparent 98%);
+  mask-composite: intersect;
+}
+.hero-portrait__image img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.21) translateY(-5%); object-position: 50% 40%; filter: grayscale(1) contrast(1.04); transition: filter 650ms var(--ease-out); }
+@media (min-width: 1024px) {
+  .hero-portrait {
+    --portrait-horizontal-fade: linear-gradient(to right,
+      transparent, rgb(0 0 0 / 8%) 8%, rgb(0 0 0 / 40%) 22%,
+      rgb(0 0 0 / 85%) 36%, #000 44%, #000 84%, transparent);
+  }
+
+  /* Overlap the generated sky with the full width of the portrait's left fade. */
+  .hero-portrait::before {
+    content: "";
+    position: absolute;
+    inset: 0 55% 0 auto;
+    width: 152%;
+    pointer-events: none;
+    background: url("../assets/project-optimized/portrait-coastal-extension.webp") left center / 200% auto no-repeat;
+    filter: grayscale(1);
+    opacity: 0.66;
+    mask-image:
+      linear-gradient(to right,
+        transparent, rgb(0 0 0 / 10%) 12%, rgb(0 0 0 / 40%) 30%,
+        rgb(0 0 0 / 80%) 49%, #000 66%, rgb(0 0 0 / 78%) 79%,
+        rgb(0 0 0 / 28%) 93%, transparent),
+      linear-gradient(to bottom, transparent, #000 18%, #000 56%, transparent 95%);
+    mask-composite: intersect;
+    transition: filter 650ms var(--ease-out);
+  }
+
+  .hero-portrait[data-color="true"]::before { filter: grayscale(0); }
+}
+
+
+.hero-layout {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 49% 1fr;
+  grid-template-areas: "title portrait" "copy portrait";
+  padding-block: clamp(2rem, 3vw, 3rem) clamp(2.6rem, 4vw, 4rem);
+}
+.hero-title {
+  grid-area: title;
+  font: 800 clamp(4.5rem, 8.4vw, 7.7rem)/.92 var(--font-display);
+  letter-spacing: -.059em;
+  margin-left: -.055em;
+}
+.hero-title span { display: block; color: var(--coral-action); }
+.hero-copy { grid-area: copy; margin-top: clamp(1.5rem, 2vw, 2rem); }
+.hero-thesis {
+  font: 750 clamp(1.35rem, 2.15vw, 1.95rem)/1.13 var(--font-display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  max-width: 32ch;
+}
+.hero-summary {
+  font-size: clamp(1.05rem, 1.32vw, 1.18rem);
+  line-height: 1.5;
+  margin-block: 1rem 1.75rem;
+  max-width: 52ch;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(1.25rem, 2.5vw, 2.4rem); }
+.hero-portrait { grid-area: portrait; position: relative; z-index: -1; min-width: 0; }
+.hero-portrait__stage {
+  position: absolute;
+  inset: -3% -2% -2% 0;
+  perspective: 1000px;
+  overflow: clip;
+}
+.hero-portrait[data-color="true"] img { filter: grayscale(0); }
+.hero-location {
+  grid-area: portrait;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font: 650 .9rem/1.5 var(--font-display);
+  letter-spacing: -.02em;
+}
+@media (max-width: 759px) {
+  .hero-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "title" "copy";
+    padding-block: 1.2rem 2.2rem;
+  }
+  .hero-portrait {
+    grid-area: title;
+    margin-right: -.6rem;
+    width: 84%;
+    max-width: 24rem;
+    justify-self: end;
+    aspect-ratio: 1.13;
+    pointer-events: none;
+  }
+  .hero-portrait__stage {
+    inset: 0;
+    mask-image: linear-gradient(60deg, transparent 17%, black 54%);
+  }
+  .hero-portrait__image {
+    mask-image: linear-gradient(to right, transparent, black 44%, black 84%, transparent),
+      linear-gradient(to bottom, transparent, black 15%, black 62%, transparent 98%);
+  }
+  .hero-portrait__image img { transform: scale(1.14) translateY(-3%); }
+  .hero-title {
+    align-self: end;
+    font-size: clamp(3.55rem, 16.4vw, 6rem);
+    padding-bottom: .14em;
+    z-index: 1;
+  }
+  .hero-location { grid-area: title; align-self: start; justify-self: start; font-size: .8125rem; }
+  .hero-copy { margin-top: 1.2rem; }
+  .hero-thesis { font-size: clamp(1.25rem, 5.5vw, 1.65rem); line-height: 1.22; }
+  .hero-summary { margin-block: .85rem 1.3rem; font-size: 1.03rem; }
+}
+@media (min-width: 760px) and (max-width: 959px) {
+  .hero-actions { gap: 1rem; }
+  .hero-actions a { font-size: .9rem; }
+  .hero-actions .solid-link { padding-inline: .85rem; }
+}
+@media (max-width: 420px) {
+  .hero-actions { gap: 1rem; }
+}
+
+/* Preserve the name and portrait when enlarged text consumes the available space. */
+@media (min-width: 760px) {
+  @container page (max-width: 46rem) {
+    .hero-layout { grid-template-areas: "title portrait" "location portrait" "copy copy"; }
+    .hero-title { font-size: 11vw; }
+    .hero-location { grid-area: location; justify-self: start; margin-top: 1rem; }
+  }
+}
+@container page (max-width: 19.75rem) {
+  .hero-layout { grid-template-areas: "portrait" "title" "location" "copy"; }
+  .hero-portrait { grid-area: portrait; width: 65%; justify-self: center; margin: 0; }
+  .hero-title { font-size: 21vw; }
+  .hero-location { grid-area: location; margin-top: .5rem; }
+}

@@ -44,6 +44,7 @@ test("carries every project's published facts into ASK with its own citation", (
     const block = context.split(`[${source.citation}]\n`)[1].split(`[/${source.citation}]`)[0];
     assert.ok(block.includes(project.title), `Missing title for ${project.id}`);
     assert.ok(block.includes(project.description), `Missing description for ${project.id}`);
+    if (project.organization) assert.ok(block.includes(`Organization: ${project.organization}.`));
     if (project.featuredDescription) {
       assert.ok(block.includes(project.featuredDescription), `Missing featured summary for ${project.id}`);
     }
@@ -77,7 +78,7 @@ test("carries the published introduction and background into ASK", () => {
   const { context, sources } = buildFullPortfolioContext();
   const source = sources.find((item) => item.type === "profile");
   const block = context.split(`[${source.citation}]\n`)[1].split(`[/${source.citation}]`)[0];
-  for (const text of [profile.role, profile.headline, profile.summary, profile.education.summary]) {
+  for (const text of [profile.role, profile.headline, profile.summary, profile.about, profile.education.summary]) {
     assert.ok(block.includes(text), `Missing published profile fact: ${text}`);
   }
 });

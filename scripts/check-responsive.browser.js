@@ -4,12 +4,13 @@
 async (page) => {
   const baseUrl = page.url().split("#")[0];
   const viewports = [
-    [320, 568], [320, 256], [360, 800], [375, 667], [390, 844],
+    [320, 568], [320, 256], [360, 800], [375, 667], [390, 844], [402, 874], [874, 402],
     [414, 896], [480, 800], [600, 800], [639, 800], [640, 800],
     [700, 900], [768, 1024], [820, 1180], [844, 390], [960, 720],
     [1023, 768], [1024, 768], [1040, 780], [1180, 820],
     [799, 900], [800, 900], [844, 320], [1279, 800], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440],
   ];
+  const viewerSizes = [[320, 256], [390, 844], [402, 874], [874, 402], [844, 390], [1180, 820]];
   const runtimeErrors = [];
   const onPageError = (error) => runtimeErrors.push(error.message);
   page.on("pageerror", onPageError);
@@ -30,7 +31,14 @@ async (page) => {
 
   // Subject bounds recorded from the approved artwork, independent of the CSS slot.
   const checkArtwork = async (label) => {
-    const image = page.locator(".featured-case-image--art-directed img");
+    const nameFits = await page.locator(".hero-title").evaluate((name) => {
+      const title = name.getBoundingClientRect();
+      const location = document.querySelector(".hero-location").getBoundingClientRect();
+      return title.height - parseFloat(getComputedStyle(name).paddingBottom) <= 2 * parseFloat(getComputedStyle(name).lineHeight) + 1 &&
+        (title.top >= location.bottom || title.bottom <= location.top || title.right <= location.left);
+    });
+    assert(nameFits, `${label}: name wraps mid-word or overlaps the location`);
+    const image = page.locator("#project-master-thesis-kgqa .work-art img");
     if (!await image.count()) return;
     await loadImage(image);
     const result = await image.evaluate((element) => {
@@ -68,12 +76,12 @@ async (page) => {
       const describe = (element) => `${element.tagName}: ${element.textContent.trim().slice(0, 80)}`;
       const viewportWidth = document.documentElement.clientWidth;
       const overflow = [...document.querySelectorAll("main *, nav *")].filter((element) => {
-        // The indicator animates within the clipped navigation; links are checked separately.
-        if (!visible(element) || element.closest(".sr-only") || element.matches(".site-nav__indicator")) return false;
+        // The portrait is intentionally scaled inside a clipped, faded stage.
+        if (!visible(element) || element.closest(".sr-only") || element.closest(".hero-portrait__stage")) return false;
         const bounds = element.getBoundingClientRect();
         return bounds.width > 0 && (bounds.left < -1 || bounds.right > viewportWidth + 1);
       });
-      const clippedText = [...document.querySelectorAll("main p, main h1, main h2, main h3, main h4, main th, main td, main .course-row > span, main button:not(.work-image-trigger), nav a")]
+      const clippedText = [...document.querySelectorAll("main p, main h1, main h2, main h3, main h4, main th, main td, main .education-code, main a, main button:not(.work-image-trigger), nav a")]
         .filter((element) => visible(element) && element.clientWidth > 1 &&
           !element.closest(".sr-only") && element.scrollWidth > element.clientWidth + 2);
       return {
@@ -107,7 +115,7 @@ async (page) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.locator("#detail-title").waitFor();
-      const frame = page.locator(".detail-image-frame");
+      const frame = page.locator(".study-image");
       await frame.scrollIntoViewIfNeeded();
       const before = await frame.boundingBox();
       assert(before.width > 150 && before.height > 100, "Case-study figure collapses before its image loads.");
@@ -125,15 +133,11 @@ async (page) => {
   try {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(baseUrl);
-    await page.locator(".priority-case-card").first().waitFor();
+    await page.locator(".work-pairs article").first().waitFor();
     await page.evaluate(() => document.fonts.ready);
-    const caseRoutes = await page.locator('.case-card-actions > a[href^="#/work/"]')
-      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-    assert(caseRoutes.length > 0, "No case studies found; check the starting URL.");
-
-    // Open disclosures so their contents participate in the layout checks.
-    await page.locator(".archive-disclosure > summary").click();
-    await page.locator(".course-record > summary").click();
+    for (const summary of await page.locator(".education-disclosure > summary").all()) {
+      await summary.click();
+    }
     for (const image of await page.locator("main img").all()) {
       await loadImage(image);
     }
@@ -142,30 +146,17 @@ async (page) => {
       await page.setViewportSize({ width, height });
       await checkLayout(`Portfolio ${width}×${height}`);
       await checkArtwork(`Artwork ${width}×${height}`);
-      const cards = await page.locator(".priority-case-card").evaluateAll((elements) =>
-        elements.map((element) => {
-          const card = element.getBoundingClientRect();
-          const image = element.querySelector(".featured-case-image").getBoundingClientRect();
-          const content = element.querySelector(".priority-case-card__content").getBoundingClientRect();
-          return { width: card.width, imageWidth: image.width, imageHeight: image.height, imageTop: image.top, contentTop: content.top };
-        }));
-      for (const card of cards) {
-        if (width >= 1024 || card.imageWidth < card.width * 0.6) {
-          assert(card.imageWidth < card.width * 0.6 && Math.abs(card.imageTop - card.contentTop) < 2,
-            `${width}×${height}: a case study lost its two-column layout.`);
-        } else {
-          assert(card.imageHeight <= Math.max(240, height),
-            `${width}×${height}: stacked artwork dominates the viewport.`);
-        }
-      }
+      const [first, second] = await page.locator(".work-pairs article").evaluateAll((cards) =>
+        cards.slice(0, 2).map((card) => card.getBoundingClientRect().top));
+      assert((first === second) === (width >= 760), `Unexpected selected work columns at ${width}px`);
     }
 
     await checkLargerText("Portfolio", true);
 
     // The viewer must stay dismissible on both portrait and short landscape screens.
-    for (const [width, height] of [[320, 256], [390, 844], [844, 390], [1180, 820]]) {
+    for (const [width, height] of viewerSizes) {
       await page.setViewportSize({ width, height });
-      const trigger = page.locator(".priority-case-card .work-image-trigger").first();
+      const trigger = page.locator(".work-pairs article .work-image-trigger").first();
       await trigger.click();
       const dialog = page.getByRole("dialog");
       await dialog.waitFor();
@@ -180,9 +171,22 @@ async (page) => {
       });
       assert(fits, `${width}×${height}: image viewer or close control is clipped.`);
       await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached" });
       assert(await trigger.evaluate((element) => document.activeElement === element), "Viewer did not restore focus.");
       assert(await page.evaluate(() => document.body.style.overflow !== "hidden"), "Viewer left scrolling locked.");
     }
+
+    await page.goto(`${baseUrl}#/projects`);
+    await page.locator(".archive-row").first().waitFor();
+    await page.locator(".archive-row").evaluateAll((rows) => rows.forEach((row) => { row.open = true; }));
+    const caseRoutes = await page.locator('.archive-row a[href^="#/work/"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    assert(caseRoutes.length > 0, "No case studies in archive");
+    for (const [width, height] of viewports) {
+      await page.setViewportSize({ width, height });
+      await checkLayout(`Archive ${width}×${height}`);
+    }
+    await checkLargerText("Archive");
 
     for (const route of caseRoutes) {
       await page.goto(`${baseUrl}${route}`);
@@ -195,7 +199,7 @@ async (page) => {
       await checkImageLoading();
     }
     assert(runtimeErrors.length === 0, `Browser errors: ${runtimeErrors.join("; ")}`);
-    return { viewports: viewports.length, caseStudies: caseRoutes.length, layoutChecks: viewports.length * (caseRoutes.length + 1), largerTextChecks: 12 * (caseRoutes.length + 1), artworkChecks: viewports.length + 12, imageLoadingChecks: caseRoutes.length, viewerChecks: 4, runtimeErrors };
+    return { viewports: viewports.length, caseStudies: caseRoutes.length, layoutChecks: viewports.length * (caseRoutes.length + 2), largerTextChecks: 12 * (caseRoutes.length + 2), artworkChecks: viewports.length + 12, imageLoadingChecks: caseRoutes.length, viewerChecks: viewerSizes.length, runtimeErrors };
   } finally {
     await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
     page.off("pageerror", onPageError);

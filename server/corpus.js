@@ -45,6 +45,7 @@ function buildProfileChunk() {
       `Role: ${profile.role}.`,
       `Headline: ${profile.headline}`,
       `Public summary: ${profile.summary}`,
+      `About: ${profile.about}`,
       `Education summary: ${profile.education.summary}`,
       `Education: graduated from ${profile.education.institution} in ${profile.education.graduation.toLowerCase()}. All listed KTH courses are ${profile.education.courseworkStatus}; individual grades are not published.`,
       `Current employer: ${profile.employment.employer}. Current work: ${joinList(profile.employment.focusAreas)}.`,
@@ -79,6 +80,7 @@ function buildProjectChunk(project) {
     ],
     text: [
       `Project: ${project.title}.`,
+      project.organization ? `Organization: ${project.organization}.` : "",
       `Context: ${project.context}. Category: ${project.category}. Dates: ${project.date}.`,
       `Lifecycle: ${projectLifecycle(project)}. Visibility: ${visibility}.`,
       `Summary: ${project.description}`,

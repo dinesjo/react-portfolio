@@ -1,3 +1,6 @@
+// Reuse the same keystrokes in the diagram and the prose sent to ASK.
+const changeWordKeys = "ciw";
+
 export const caseStudies = {
   // Thesis report dated 3 July 2026: Chapters 3–7, Tables 5.1 and 5.3, Section 5.2.
   "master-thesis-kgqa": {
@@ -54,7 +57,7 @@ export const caseStudies = {
         ],
       },
     ],
-    imageCaption: "Photorealistic mockup of the MAZE research interface on an iPad in a truck workshop. The screen recreates the example shown in the original portfolio artwork.",
+    imageCaption: "A mockup of the MAZE interface showing a blocked combination.",
   },
   snuskoll: {
     subtitle: "A hobby app for browsing snus, keeping ratings, and sharing reviews.",
@@ -67,7 +70,7 @@ export const caseStudies = {
       { title: "Engineering choices", paragraphs: ["The separate frontend and API make the client/server boundary explicit. The tradeoff is maintaining those parts and their shared contracts together.", "Backend contract tests check API authorization attributes, public review response fields, and the validation and mutation rules for user preferences. They do not exercise requests against a live Supabase instance."] },
       { title: "Try it", paragraphs: ["The app is publicly available to try, with browsing open to visitors and personal collections available after sign-in. It remains an ongoing hobby project."] },
     ],
-    imageCaption: "SnusKoll’s product browsing interface. Open the image for a closer look, or try the live app.",
+    imageCaption: "Browsing the SnusKoll catalog.",
   },
   "ai-diary": {
     subtitle: "From a short spoken update to a daily note the technician can review.",
@@ -75,11 +78,44 @@ export const caseStudies = {
     sections: [
       { title: "The problem", paragraphs: ["Technicians in the field need a way to record a daily update without typing a long report. AI-Diary uses a short voice recording as the starting point."] },
       { title: "My contribution", paragraphs: ["I was the sole technical developer of AI-Diary, working with technicians to understand their needs and with occasional ideas from another developer.", "I built the application with React, TypeScript, Material UI, Azure, and Azure Speech, connecting speech transcription to AI-generated draft notes."] },
-      { title: "The workflow", points: ["The technician records a short voice update.", "Azure Speech creates a transcript.", "An LLM turns the transcript into a draft note.", "The user reviews the result before it is added to the diary."] },
+      { title: "The workflow", workflow: true, points: ["The technician records a short voice update.", "Azure Speech creates a transcript.", "An LLM turns the transcript into a draft note.", "The user reviews the result before it is added to the diary."] },
       { title: "The design decision", paragraphs: ["The generated note is a draft with a review step before it enters the diary. This keeps the technician involved in the final record while reducing the amount of typing required."] },
       { title: "Availability", paragraphs: ["AI-Diary is an internal application. This case study covers the public workflow and technology summary; there is no public demo or source repository."] },
     ],
-    imageCaption: "Public portfolio image of the AI-Diary workflow.",
+    imageCaption: "AI-Diary’s work order and voice recording screens.",
+  },
+  // Confirmed in dinesjo/vim-motions README.md and src/js/main.js (change-word).
+  vim: {
+    subtitle: "Practice Vim in a real editor and see what each keystroke does.",
+    role: "Personal project · frontend development",
+    sections: [
+      {
+        title: "Learning by editing",
+        paragraphs: [
+          "Vim commands build up one key at a time. The trainer pairs an editable CodeMirror 6 buffer with a keyboard that explains the sequence as you type. You can also run one of 40 guided examples and watch the edit happen.",
+        ],
+      },
+      {
+        title: "Changing a word",
+        command: changeWordKeys,
+        paragraphs: [
+          `In Normal mode, place the cursor inside a word and type ${changeWordKeys}. This “change inner word” command removes the word, leaves the surrounding spaces intact and switches to Insert mode so you can type a replacement.`,
+        ],
+      },
+      {
+        title: "Inside the editor",
+        paragraphs: [
+          "The editor uses @replit/codemirror-vim for Vim behavior. Live readouts show the mode, cursor position, selection and recent commands. You can switch or reset the practice buffer and repeat the same command in eight languages, including Python, Rust and TypeScript.",
+        ],
+      },
+      {
+        title: "Different ways to practice",
+        paragraphs: [
+          "The on-screen keyboard supports virtual Ctrl and Shift keys. On desktop, you can resize the editor and guide with a pointer, touch or the keyboard. The trainer also supports reduced motion and forced colors.",
+        ],
+      },
+    ],
+    imageCaption: "The practice buffer and visual command guide side by side.",
   },
   bachelor: {
     subtitle: "Can summarized conversation history reduce LLM cost without weakening answers?",
@@ -90,8 +126,8 @@ export const caseStudies = {
       { title: "What I evaluated", paragraphs: ["I compared full conversation history with several summarized versions. The experiments measured both answer quality and API cost, using Python for the research work."] },
       { title: "The result", paragraphs: ["The best tested setup reduced cost by up to 92% without a statistically significant drop in performance. The result applies to the setups and measurements in the thesis; it does not guarantee the same saving for every conversation or model."] },
       { title: "The tradeoff", paragraphs: ["Summarization reduces the context sent to the model, but also changes the information available for future answers. Measuring quality together with cost is necessary to assess that tradeoff."] },
-      { title: "Read the research", paragraphs: ["The thesis was completed between January and June 2024. The full publication is available through DiVA, linked below."] },
+      { title: "Read the research", paragraphs: ["The thesis was completed between January and June 2024. The full publication is available through DiVA."] },
     ],
-    imageCaption: "Portfolio overview of the context-summarization research. The full thesis is available on DiVA.",
+    imageCaption: "The bachelor’s thesis on conversation history and LLM costs.",
   },
 };

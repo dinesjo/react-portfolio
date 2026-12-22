@@ -1,128 +1,77 @@
 import { useEffect, useRef, useState } from "react";
-import { FaCopy, FaCheck, FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { FiArrowUpRight, FiCheck, FiCopy } from "react-icons/fi";
 import { profile } from "../data/profile";
-import SectionIntro from "./SectionIntro";
-import PrimaryButton from "./PrimaryButton";
+
+async function copyEmail(email) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(email);
+      return true;
+    } catch {
+      // The browser may still allow copying a temporary selection.
+    }
+  }
+
+  const activeElement = document.activeElement;
+  const textArea = document.createElement("textarea");
+  textArea.value = email;
+  textArea.readOnly = true;
+  textArea.className = "sr-only";
+  document.body.appendChild(textArea);
+  try {
+    textArea.focus({ preventScroll: true });
+    textArea.select();
+    textArea.setSelectionRange(0, email.length);
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    textArea.remove();
+    activeElement?.focus({ preventScroll: true });
+  }
+}
 
 export default function Contact() {
   const { email, github, linkedin } = profile.contact;
-  const [copyStatus, setCopyStatus] = useState("idle");
+  const [copyStatus, setCopyStatus] = useState("");
   const resetTimerRef = useRef(null);
 
   useEffect(() => () => window.clearTimeout(resetTimerRef.current), []);
 
   const handleCopy = async () => {
-    let didCopy = false;
-
-    try {
-      if (navigator.clipboard?.writeText) {
-        didCopy = await Promise.race([
-          navigator.clipboard.writeText(email).then(() => true),
-          new Promise((resolve) => window.setTimeout(() => resolve(false), 800)),
-        ]);
-      }
-    } catch {
-      didCopy = false;
-    }
-
-    if (!didCopy) {
-      const activeElement = document.activeElement;
-      const textArea = document.createElement("textarea");
-      textArea.value = email;
-      textArea.setAttribute("readonly", "");
-      textArea.style.position = "fixed";
-      textArea.style.left = "-9999px";
-      textArea.style.opacity = "0";
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      textArea.setSelectionRange(0, email.length);
-      didCopy = document.execCommand("copy");
-      textArea.remove();
-      activeElement?.focus?.();
-    }
-
-    setCopyStatus(didCopy ? "copied" : "failed");
+    const copied = await copyEmail(email);
+    setCopyStatus(copied ? "Copied!" : "Copy failed");
     window.clearTimeout(resetTimerRef.current);
-    resetTimerRef.current = window.setTimeout(() => setCopyStatus("idle"), 2000);
+    resetTimerRef.current = window.setTimeout(() => setCopyStatus(""), 2000);
   };
 
   return (
-    <section id="contact" tabIndex={-1} className="py-20">
-      <div className="section-shell">
-        <div
-          className="surface-card contact-panel reveal grid overflow-hidden lg:grid-cols-[0.85fr_1.15fr]"
-          data-reveal="trace"
-        >
-          <div className="border-b border-slate-200/60 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:border-slate-200/60">
-            <SectionIntro
-              eyebrow="Contact"
-              title="Get in touch."
-              className="section-intro--in-card"
-              reveal={false}
-            >
-              If you want to ask about a project or just say hello, email is
-              the easiest way to reach me.
-            </SectionIntro>
+    <section
+      id="contact"
+      tabIndex={-1}
+      aria-labelledby="contact-title"
+      className="contact-band"
+    >
+      <div className="section-shell experience-row">
+        <h2 className="editorial-title" id="contact-title">Get in touch<span>.</span></h2>
+        <div>
+          <div className="contact-actions">
+            <a className="contact-address" href={`mailto:${email}`}>
+              {email} <FiArrowUpRight aria-hidden="true" />
+            </a>
+            <button type="button" className="contact-copy" aria-label="Copy email address" onClick={handleCopy}>
+              {copyStatus === "Copied!" ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
+              <span role="status">{copyStatus || "Copy"}</span>
+            </button>
           </div>
-
-          <div className="p-6 sm:p-8">
-            <p className="font-montserrat text-xs font-extrabold uppercase tracking-[0.18em] text-slate-400">
-              Email
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <a
-                href={`mailto:${email}`}
-                className="contact-email font-montserrat text-2xl font-extrabold"
-              >
-                {email}
-              </a>
-              <PrimaryButton
-                onClick={handleCopy}
-                aria-live="polite"
-                icon={copyStatus === "copied" ? <FaCheck /> : <FaCopy />} iconMotion="none"
-                className={`copy-button sharp-button inline-flex w-fit items-center gap-2 px-5 py-2.5 font-montserrat text-sm font-bold ${
-                  copyStatus === "copied"
-                    ? "copy-button--copied"
-                    : copyStatus === "failed"
-                      ? "copy-button--failed"
-                      : ""
-                }`}
-              >
-                {copyStatus === "copied" ? "Copied!" : copyStatus === "failed" ? "Copy failed" : "Copy"}
-              </PrimaryButton>
-            </div>
-
-            <div className="mt-8 flex gap-3">
-              <a
-                href={github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="quiet-button flex h-11 w-11 items-center justify-center"
-                title="GitHub"
-                aria-label="GitHub profile"
-              >
-                <FaGithub className="text-xl" />
-              </a>
-              <a
-                href={linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="quiet-button flex h-11 w-11 items-center justify-center"
-                title="LinkedIn"
-                aria-label="LinkedIn profile"
-              >
-                <FaLinkedin className="text-xl" />
-              </a>
-              <a
-                href={`mailto:${email}`}
-                className="quiet-button flex h-11 w-11 items-center justify-center"
-                title="Email"
-                aria-label="Send email"
-              >
-                <FaEnvelope className="text-xl" />
-              </a>
-            </div>
+          <div className="contact-socials">
+            <a href={github} target="_blank" rel="noopener noreferrer">
+              <FaGithub aria-hidden="true" /> GitHub
+            </a>
+            <a href={linkedin} target="_blank" rel="noopener noreferrer">
+              <FaLinkedin aria-hidden="true" /> LinkedIn
+            </a>
           </div>
         </div>
       </div>

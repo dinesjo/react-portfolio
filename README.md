@@ -1,18 +1,25 @@
 # React Portfolio
 
-Personal portfolio site for Linus Dinesjö, built with React, Vite, and Tailwind CSS. The site presents selected projects, a filterable project archive, KTH coursework, contact links, and a server-backed portfolio chat.
+Personal portfolio site for Linus Dinesjö, built with React, Vite, and Tailwind CSS. The homepage introduces Linus, selected work, professional experience, KTH coursework, and contact details.
 
 Featured projects open standalone case studies at shareable hash URLs such as
 `/#/work/snuskoll`. These also work when the app is hosted as static files,
 without server-side route rewrites. Section links use URL fragments and support
 browser history and keyboard focus. Featured cards use the original project
-images, with readable research results beside them and full image previews.
+images and open full image previews. Each case study has its own supporting
+material, including a workflow, a command example, or a benchmark table.
+
+The archive at `/#/projects` supports shareable filters and open projects,
+for example `/#/projects?filter=Academic&project=master-thesis-kgqa`.
+The original `/#projects` and individual project anchors still work.
+The optional portfolio Q&A lives at `/#assistant`. Its bundle and health
+check load on demand, so browsing the portfolio requires no model provider.
 
 ## Requirements
 
 - Node.js `^20.19.0 || >=22.12.0`
 - npm
-- An Ollama Cloud API key for the chat interface
+- An Ollama Cloud API key only for live chat
 
 ## Getting Started
 
@@ -160,11 +167,11 @@ Tailwind CSS is processed through PostCSS. Relevant configuration lives in
 declared in the stylesheet. Supported browsers are Safari 16.4+, Chrome 111+,
 and Firefox 128+.
 
-Cards keep a readable minimum column width. Case studies switch columns using
-their available width in text-relative units, so enlarged text also causes reflow.
-The Knowledge Graph artwork has landscape, portrait, and panoramic
-compositions selected from the actual image frame's shape. Technical screenshots
-use uncropped previews, and the image viewer preserves the full composition.
+Selected work switches from paired columns to a single column below 760px.
+Archive images and case-study diagrams also adapt to the available text width.
+The project grid and archive use landscape previews. The case studies and
+image viewer preserve each full composition. Additional portrait and panoramic
+versions of the Knowledge Graph artwork remain available for other frame sizes.
 See [responsive artwork notes](design/knowledge-graph/responsive-framing.md) for
 the generated sources and prompts.
 
@@ -177,6 +184,8 @@ For rendered layout regression checks, start the app and use Playwright CLI:
 
 ```bash
 playwright-cli -s=responsive open http://127.0.0.1:8080
+playwright-cli -s=responsive run-code --filename=scripts/check-project-filters.browser.js
+playwright-cli -s=responsive run-code --filename=scripts/check-disclosures.browser.js
 playwright-cli -s=responsive run-code --filename=scripts/check-responsive.browser.js
 playwright-cli -s=responsive close
 ```

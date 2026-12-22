@@ -1,9 +1,11 @@
 export const profile = {
   name: "Linus Dinesjö",
   role: "Full-stack development at AMF",
-  headline: "I build web apps, internal tools, and research prototypes.",
+  headline: "Full-stack developer building software for complex workflows.",
   summary:
-    "In a small development team, I help build tools that let actuaries create test cases and investigate regressions in the core insurance system.",
+    "At AMF, I build tools that help actuaries test insurance systems. My work also spans applied AI and interactive web apps.",
+  about:
+    "I’m a computer science graduate from KTH based in Strängnäs, Sweden. My work takes me from the interface people use to the services and tests behind it. In my own time, I’ve built a Vim trainer, an interactive atlas and a review app for friends.",
   portfolioSummary: "Projects from KTH, work, and my own time.",
   education: {
     institution: "KTH Royal Institute of Technology",
