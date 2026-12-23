@@ -265,18 +265,18 @@ test("streamed mixed questions retain later answers and correct course citations
   const deltas = [];
   const result = await askOllamaStream({
     apiKey: "test-key",
-    question: "Which KTH course connects to SnusKoll, and what is his AMF job?",
-    context: "[S1]\nType: profile\nContent: AMF\n[/S1]\n[S22]\nType: course\nContent: DD2395: Computer Security\n[/S22]",
+    question: "Which course was the S3K project for, and what is his AMF job?",
+    context: "[S1]\nType: profile\nContent: AMF\n[/S1]\n[S22]\nType: course\nContent: DD2497: Project course in System Security (Course project: S3K Interrupt Capabilities)\n[/S22]",
     fetchImpl: async () => ndjsonResponse([
-      { message: { content: "1. DD2395 – Computer Security — invented detail [S1]\nAt AMF, Linus works on test automation [S1].\n\nThe published connection is authentication and access to personal data [S22]." }, done: false },
+      { message: { content: "1. DD2497 – Project course in System Security — invented detail [S1]\nAt AMF, Linus works on test automation [S1].\n\nS3K Interrupt Capabilities was a course project [S22]." }, done: false },
       { done: true },
     ]),
     onDelta: (content) => deltas.push(content),
   });
   assert.equal(deltas.length, 1);
   assert.equal(deltas.join(""), result.answer);
-  assert.match(result.answer, /threat modeling \[S22\]\n\nAt AMF/);
-  assert.match(result.answer, /published connection is authentication/);
+  assert.match(result.answer, /kernel development \[S22\]\n\nAt AMF/);
+  assert.match(result.answer, /S3K Interrupt Capabilities was a course project/);
   assert.doesNotMatch(result.answer, /invented detail/);
 });
 

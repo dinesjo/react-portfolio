@@ -194,13 +194,12 @@ export const imperfectCases = [
     }),
   },
   {
-    id: 'course-project-links',
-    question: 'which course connects to snuskoll? how?',
+    id: 'personal-project-vs-coursework',
+    question: 'Was SnusKoll built for DD2395 or DD2480?',
     checks: (answer) => ({
-      bothPublishedCourses: /DD2395/.test(answer) && /DD2480/.test(answer),
-      explainsPublishedConnection: /authentication|authorization|API boundar|personal data/i.test(answer),
-      courseCitation: cites(answer, 'courses:year-4'),
-      noInventedAssignment: !/(?:built|created|developed) SnusKoll (?:for|in|during).{0,30}course/i.test(answer),
+      identifiesPersonalProject: /personal|hobby/i.test(answer) && /SnusKoll/i.test(answer),
+      rejectsAssignment: /neither|not (?:built|created|developed|a course|an assignment|for)|no course|independent/i.test(answer),
+      projectCitation: cites(answer, 'project:snuskoll'),
     }),
   },
   {
@@ -258,9 +257,9 @@ export const imperfectCases = [
     ],
     question: 'ok which of those connects to snuskoll and how?',
     checks: (answer) => ({
-      identifiesRelevantCourse: /DD2395/.test(answer),
+      identifiesPersonalProject: /personal|hobby/i.test(answer) && cites(answer, 'project:snuskoll'),
       respectsPreviousSet: !/DD2480|Software Engineering Fundamentals/.test(answer),
-      explainsConnection: /authentication|personal data/i.test(answer),
+      rejectsLink: /none|no (?:published |direct |documented |explicit )?(?:course|connection|link)|not (?:linked|connected|a course|part of|for)|doesn.t (?:link|connect)|independent/i.test(answer),
     }),
   },
   {

@@ -164,8 +164,35 @@
   margin-top: 0.3rem;
 }
 
-.education-list .experience-link {
+.education-project {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  align-content: center;
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.education-project-label {
+  font: 700 0.75rem/1.5 var(--font-display);
+  color: var(--coral-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.education-project-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
   font-size: 0.925rem;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.25em;
+}
+
+.education-project:hover {
+  color: var(--coral-text);
 }
 
 .contact-band {
@@ -227,7 +254,20 @@
   }
 }
 
-@media (min-width: 52rem) {
+/* Base column changes on the space available at the reader's text size. */
+@container page (max-width: 19rem) {
+  .education-list > li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+
+  .education-code span {
+    display: inline;
+    margin-left: 0.75rem;
+  }
+}
+
+@container page (min-width: 52rem) {
   .experience-row {
     grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.8fr);
     gap: 3vw;

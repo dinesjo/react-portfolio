@@ -1,4 +1,4 @@
-import { courseRelatedWork, courses, studyYears } from "../src/data/courses.js";
+import { courseProjects, courses, studyYears } from "../src/data/courses.js";
 import { profile } from "../src/data/profile.js";
 import { projectRecords } from "../src/data/projectRecords.js";
 
@@ -126,8 +126,8 @@ function buildCourseChunk(year) {
       course.optional ? "elective" : "",
       course.featuredNote ? `highlighted coursework, position ${course.featuredOrder}` : "",
       course.featuredNote ? `portfolio note: ${course.featuredNote}` : "",
-      ...(courseRelatedWork[course.code] ?? []).map((related) =>
-        `published related work: ${related.title} (#project-${related.id}); connection: ${related.note}`
+      ...(courseProjects[course.code] ?? []).map(({ label, title, id }) =>
+        `${label}: ${title} (#project-${id})`
       ),
     ].filter(Boolean);
     return `- ${course.code}: ${course.name}${details.length ? ` (${details.join("; ")})` : ""}`;

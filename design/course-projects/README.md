@@ -23,8 +23,8 @@ were not executed. These are group projects, not claims of sole authorship.
   README contribution statement credits Linus and Robin with notifications and
   tests, and Linus with asynchronous processing/request differentiation. The
   server uses Jetty, JGit, and Maven. Its notification tests write real GitHub
-  statuses, so none were executed. The existing SnusKoll connection remains a
-  related personal project, separate from the course assignment.
+  statuses, so none were executed. SnusKoll is a personal project and has no
+  coursework link.
 - **DH2643 — Taskeroo:** private group repository reviewed read-only. The owner
   confirmed the course connection in this conversation; the repository itself
   does not identify DH2643. React/TypeScript frontend, Express backend, Supabase

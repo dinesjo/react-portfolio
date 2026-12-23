@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { portfolioChunks } from "./corpus.js";
-import { courseRelatedWork, courses } from "../src/data/courses.js";
+import { courseProjects, courses } from "../src/data/courses.js";
 import { projectRecords } from "../src/data/projectRecords.js";
 import { profile } from "../src/data/profile.js";
 import { createChatPayload } from "./ollama.js";
@@ -92,7 +92,7 @@ test("carries the published introduction and background into ASK", () => {
   }
 });
 
-test("carries every course, highlight, and related-work connection into ASK", () => {
+test("carries every course, highlight, and labelled course project into ASK", () => {
   const { context, sources } = buildFullPortfolioContext();
 
   for (const course of courses) {
@@ -108,10 +108,9 @@ test("carries every course, highlight, and related-work connection into ASK", ()
     } else {
       assert.doesNotMatch(line, /highlighted coursework/);
     }
-    for (const related of courseRelatedWork[course.code] ?? []) {
-      assert.ok(line.includes(related.note), `Missing related-work note for ${course.code}`);
-      assert.ok(line.includes(`#project-${related.id}`), `Missing project link for ${course.code}`);
-      assert.ok(sources.some((item) => item.id === `project:${related.id}`));
+    for (const { label, title, id } of courseProjects[course.code] ?? []) {
+      assert.ok(line.includes(`${label}: ${title} (#project-${id})`), `Missing project for ${course.code}`);
+      assert.ok(sources.some((item) => item.id === `project:${id}`));
     }
   }
 });

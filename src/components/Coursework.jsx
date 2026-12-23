@@ -1,6 +1,6 @@
 import { FiArrowRight, FiArrowUpRight, FiMinus, FiPlus } from "react-icons/fi";
 import {
-  courseRelatedWork,
+  courseProjects,
   courses,
   featuredCourses,
   getCoursesByYear,
@@ -23,13 +23,11 @@ function CourseList({ entries, highlights = false }) {
               {course.optional && <em> (elective)</em>}
             </p>
             {highlights && <p className="education-note">{course.featuredNote}</p>}
-            {courseRelatedWork[course.code]?.map((related) => (
-              <div key={related.id}>
-                {highlights && <p className="education-note">{related.note}</p>}
-                <a className="experience-link" href={`#project-${related.id}`}>
-                  {related.title} <FiArrowRight aria-hidden="true" />
-                </a>
-              </div>
+            {courseProjects[course.code]?.map(({ id, title, label }) => (
+              <a key={id} className="education-project" href={`#project-${id}`}>
+                <span className="education-project-label">{label}</span>
+                <span className="education-project-title">{title} <FiArrowRight aria-hidden="true" /></span>
+              </a>
             ))}
           </div>
         </li>
