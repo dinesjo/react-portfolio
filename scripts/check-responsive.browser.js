@@ -182,6 +182,11 @@ async (page) => {
 
     await page.goto(`${baseUrl}#/projects`);
     await page.locator(".archive-row").first().waitFor();
+    for (const [width, height] of viewports) {
+      await page.setViewportSize({ width, height });
+      await checkLayout(`Collapsed archive ${width}×${height}`);
+    }
+    await checkLargerText("Collapsed archive");
     await page.locator(".archive-row").evaluateAll((rows) => rows.forEach((row) => { row.open = true; }));
     const caseRoutes = await page.locator('.archive-row a[href^="#/work/"]')
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
@@ -203,7 +208,7 @@ async (page) => {
       await checkImageLoading();
     }
     assert(runtimeErrors.length === 0, `Browser errors: ${runtimeErrors.join("; ")}`);
-    return { viewports: viewports.length, caseStudies: caseRoutes.length, layoutChecks: viewports.length * (caseRoutes.length + 2), largerTextChecks: 12 * (caseRoutes.length + 2), artworkChecks: viewports.length + 12, imageLoadingChecks: caseRoutes.length, viewerChecks: viewerSizes.length, runtimeErrors };
+    return { viewports: viewports.length, caseStudies: caseRoutes.length, layoutChecks: viewports.length * (caseRoutes.length + 3), largerTextChecks: 12 * (caseRoutes.length + 3), artworkChecks: viewports.length + 12, imageLoadingChecks: caseRoutes.length, viewerChecks: viewerSizes.length, runtimeErrors };
   } finally {
     await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
     page.off("pageerror", onPageError);
