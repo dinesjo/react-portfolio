@@ -44,6 +44,9 @@ test("carries every project's published facts into ASK with its own citation", (
     const block = context.split(`[${source.citation}]\n`)[1].split(`[/${source.citation}]`)[0];
     assert.ok(block.includes(project.title), `Missing title for ${project.id}`);
     assert.ok(block.includes(project.description), `Missing description for ${project.id}`);
+    for (const technology of project.technologies) {
+      assert.ok(block.includes(technology), `Missing ${technology} for ${project.id}`);
+    }
     if (project.organization) assert.ok(block.includes(`Organization: ${project.organization}.`));
     if (project.featuredDescription) {
       assert.ok(block.includes(project.featuredDescription), `Missing featured summary for ${project.id}`);
@@ -80,7 +83,7 @@ test("carries the published introduction and background into ASK", () => {
   const block = context.split(`[${source.citation}]\n`)[1].split(`[/${source.citation}]`)[0];
   const employment = `${profile.role} at ${profile.employment.employer} since ${profile.employment.start}`;
   const { degree, programme, period } = profile.education;
-  for (const text of [employment, profile.employment.dailyWork, profile.headline, profile.summary,
+  for (const text of [employment, profile.employment.dailyWork, profile.employment.scope, profile.headline, profile.summary,
     profile.about, profile.interests, degree, programme, period]) {
     assert.ok(block.includes(text), `Missing published profile fact: ${text}`);
   }

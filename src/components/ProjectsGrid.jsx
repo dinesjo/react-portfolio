@@ -24,9 +24,9 @@ function ProjectActions({ project, filter }) {
       {caseStudy && <a className="text-link" href={`#/work/${id}${from}`} onClick={rememberProject}
         aria-label={`Read case study for ${title}`}>Read case study <FiArrowRight aria-hidden="true" /></a>}
       {links.live && <a className="text-link" href={links.live} target="_blank" rel="noopener noreferrer">
-        {links.liveText || "Try it"} <FiArrowUpRight aria-hidden="true" /></a>}
-      {filter && links.github && <a className="text-link" href={links.github} target="_blank" rel="noopener noreferrer">
-        Source code <FiArrowUpRight aria-hidden="true" /></a>}
+        {links.liveText || "Try it"}<span className="sr-only"> — {title}</span> <FiArrowUpRight aria-hidden="true" /></a>}
+      {links.github && <a className="text-link" href={links.github} target="_blank" rel="noopener noreferrer">
+        Source code<span className="sr-only"> for {title}</span> <FiArrowUpRight aria-hidden="true" /></a>}
     </div>
   );
 }
@@ -44,10 +44,11 @@ export function SelectedWork() {
             <ProjectImageFrame project={project} frameClassName="work-art"
               imageClassName="block h-full w-full object-cover"
               imageSizes="(min-width: 1440px) 605px, (min-width: 760px) 46vw, calc(100vw - 40px)" />
-            <p className="work-meta">{project.organization || project.context} · {project.category}
+            <p className="work-meta">{project.caseStudy.role}
               {project.isPrivate && " · Private"}</p>
             <h3 id={`title-${project.id}`}>{project.title}</h3>
             <p className="work-summary">{project.featuredDescription}</p>
+            <p className="work-stack">{project.technologies.slice(0, 3).join(" · ")}</p>
             <ProjectActions project={project} />
           </article>
         ))}

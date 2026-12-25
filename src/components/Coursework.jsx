@@ -7,6 +7,12 @@ import {
   studyYears,
 } from "../data/courses";
 import { profile } from "../data/profile";
+import { projectRecords } from "../data/projectRecords";
+
+const theses = [
+  { label: "Master’s thesis", id: "master-thesis-kgqa" },
+  { label: "Bachelor’s thesis", id: "bachelor" },
+];
 
 function CourseList({ entries, highlights = false }) {
   return (
@@ -65,12 +71,13 @@ export default function Coursework() {
         <p className="experience-focus">{degree}</p>
         <p className="experience-scope" lang="sv">{programme}</p>
         <div className="education-theses">
-          <a className="experience-link" href="#/work/master-thesis-kgqa">
-            Master’s thesis <FiArrowRight aria-hidden="true" />
-          </a>
-          <a className="experience-link" href="#/work/bachelor">
-            Bachelor’s thesis <FiArrowRight aria-hidden="true" />
-          </a>
+          {theses.map(({ label, id }) => (
+            <a key={id} href={`#/work/${id}`}>
+              <span>{label}</span>
+              <strong>{projectRecords.find((project) => project.id === id).title}</strong>
+              <FiArrowRight aria-hidden="true" />
+            </a>
+          ))}
         </div>
         <details className="education-disclosure">
           <CourseSummary>Course highlights</CourseSummary>

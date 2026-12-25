@@ -1,11 +1,11 @@
 export const profile = {
   name: "Linus Dinesjö",
   role: "Test Automation Engineer",
-  headline: "Full-stack developer building software for complex workflows.",
+  headline: "Full-stack developer focused on backend systems and applied AI.",
   summary:
-    "At AMF, I build tools that help actuaries test insurance systems. My work also spans applied AI and interactive web apps.",
+    "I write Kotlin at AMF to help actuaries test insurance software. At Bravida, I built a React app that turns spoken updates into field reports.",
   about:
-    "At KTH, I focused on data and computer science. I love learning by building side projects. My Vim trainer and interactive atlas taught me a lot about frontend development. These days, I spend more of my time on the backend.",
+    "I studied data and computer science at KTH. I learned much of what I know about frontend development by building side projects like my Vim trainer and interactive atlas. These days, I spend more of my time on the backend.",
   interests: "Away from the keyboard, I like to play golf, ski and cook.",
   portfolioSummary: "Projects from KTH, work, and my own time.",
   education: {
@@ -23,7 +23,7 @@ export const profile = {
     focusAreas: ["Full-stack development", "Test automation"],
     summary: "Full-stack development and test automation at AMF.",
     dailyWork:
-      "I write Kotlin for a testing framework that lets actuaries run their own regression tests. I use AI coding agents for much of my day-to-day development.",
+      "I help build a framework that lets actuaries configure regression tests and investigate failures across versions of AMF’s insurance software. I write Kotlin and use AI coding agents in my daily work.",
     description:
       "In a small team, I help build and maintain a testing framework designed to let actuaries independently configure test cases and investigate regression behavior across versions of Lumera, the core insurance system.",
     scope:
@@ -43,13 +43,13 @@ export const profile = {
           title: "Automation Trainee",
           period: "June–August 2023 and 2024",
           description:
-            "I built a Blazor dashboard that helped support staff and developers trace failures across connected systems in real time.",
+            "I built a Blazor dashboard that let support staff and developers trace failures across connected systems in real time using SignalR and Azure Log Analytics.",
         },
         {
           title: "Junior Automation Developer",
           period: "July – August 2022",
           description:
-            "I worked on a .NET API that routes customer orders to the nearest Bravida office with the right technical expertise.",
+            "I worked on a .NET API in Azure Functions that routes orders to the nearest office with the right technical expertise.",
         },
       ],
     },
