@@ -16,6 +16,16 @@ async (page) => {
   await page.goto(base + "#experience");
   await page.locator("#experience").waitFor();
   for (const details of await page.locator(".education-disclosure").all()) await check(details);
+  for (const details of await page.locator(".education-disclosure").all()) {
+    await details.locator("summary").press("Enter");
+    const course = (code) => details.locator(".education-list > li").filter({ hasText: code });
+    const security = course("DD2395");
+    assert(await security.isVisible() && !await security.locator("a").count(), "DD2395 shows an unrelated project");
+    assert(!/authentication and access/i.test(await security.innerText()), "Project copy leaked into the course");
+    const project = course("DD2497").getByRole("link", { name: /course project.*S3K Interrupt Capabilities/i });
+    assert(await project.getAttribute("href") === "#project-s3k-interrupts", "Missing DD2497 course project");
+    await details.locator("summary").press("Space");
+  }
   const year = await page.locator(".education-year").last().getAttribute("id");
   await page.goto(base + "#" + year);
   await page.locator(`#courses[open] #${year}`).waitFor();

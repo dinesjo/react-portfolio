@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { corpusStats, portfolioChunks } from "./corpus.js";
-import { courseRelatedWork, courses, studyYears } from "../src/data/courses.js";
+import { courseProjects, courses, studyYears } from "../src/data/courses.js";
 import { projectRecords } from "../src/data/projectRecords.js";
 import { profile } from "../src/data/profile.js";
 
@@ -81,16 +81,28 @@ test("grounds case-study answers in benchmark scope and engineering tradeoffs", 
   assert.match(snuskoll.text, /do not exercise requests against a live Supabase instance/);
 });
 
-test("includes every published course-to-project connection without inventing course assignments", () => {
-  for (const [code, relatedProjects] of Object.entries(courseRelatedWork)) {
+test("course project links use the published title and belong to the named course", () => {
+  for (const [code, projects] of Object.entries(courseProjects)) {
     const course = courses.find((item) => item.code === code);
+    assert.ok(course, `Unknown course ${code}`);
     const chunk = portfolioChunks.find((item) => item.id === `courses:year-${course.year}`);
-    for (const related of relatedProjects) {
-      assert.ok(projectRecords.some((project) => project.id === related.id));
-      assert.ok(chunk.text.includes(`${related.title} (#project-${related.id})`));
-      assert.ok(chunk.text.includes(related.note));
+    const line = chunk.text.split("\n").find((item) => item.startsWith(`- ${code}:`));
+    for (const { id, title, label } of projects) {
+      const record = projectRecords.find((project) => project.id === id);
+      assert.equal(record.context, "Academic");
+      assert.equal(record.title, title);
+      assert.ok(line.includes(`${label}: ${title} (#project-${id})`));
     }
   }
+});
+
+test("shared topics do not turn independent projects into coursework", () => {
+  const coursework = portfolioChunks.filter((chunk) => chunk.type === "course").map((chunk) => chunk.text).join("\n");
+  assert.doesNotMatch(coursework, /SnusKoll|#project-pathvis-react|authentication and access to personal data/i);
+  assert.doesNotMatch(coursework, /^- (DD2395|DD2350|DD2380):.*#project-/m);
+  assert.match(coursework, /^- DD2497:.*Course project: S3K Interrupt Capabilities/m);
+  assert.match(coursework, /^- DD2480:.*#project-ci-server/m);
+  assert.match(coursework, /^- DA231X:.*Master’s thesis:.*#project-master-thesis-kgqa/m);
 });
 
 test("distinguishes a research publication from an app link", () => {

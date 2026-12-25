@@ -3,7 +3,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Experience from "./components/Experience";
 import Contact from "./components/Contact";
-import { SelectedWork, ProjectArchive } from "./components/ProjectsGrid";
+import { SelectedWork, ArchivePreview, ProjectArchive } from "./components/ProjectsGrid";
 import CaseStudy from "./components/CaseStudy";
 import { featuredProjects, projects } from "./data/projects";
 import { archiveHref, getPortfolioView, openDisclosuresForTarget } from "./utils/portfolioNavigation";
@@ -33,7 +33,7 @@ function usePortfolioLocation() {
     : view.type === "archive" ? (view.id ? `project-${view.id}` : "projects")
     : view.type === "assistant" ? "assistant-page" : view.id;
   const title = detail ? project?.title || "Case study not found"
-    : view.type === "archive" ? "All projects"
+    : view.type === "archive" ? `${view.filter} projects`
     : view.type === "assistant" ? "Portfolio Q&A" : "";
 
   useLayoutEffect(() => {
@@ -76,6 +76,7 @@ export default function App() {
         {view.type === "home" && <>
           <Hero />
           <SelectedWork />
+          <ArchivePreview />
           <Experience />
           <Contact />
         </>}

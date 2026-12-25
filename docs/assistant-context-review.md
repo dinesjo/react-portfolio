@@ -2,6 +2,8 @@
 
 Reviewed 15 October 2026 against the configured `gemma4:31b` model on Ollama Cloud. The experiments below were run locally before publication.
 
+> Historical snapshot. The portfolio now links only work completed for a course. SnusKoll is a personal project. The older examples connecting it to DD2395 and DD2480 are obsolete.
+
 ## What the model receives
 
 Every question sends two or three messages, in this order:

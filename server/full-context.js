@@ -55,7 +55,7 @@ export function buildFullPortfolioContext({
   }));
   const context = [
     `Public portfolio snapshot. Record updated: ${corpusStats.lastUpdated}.`,
-    "Source text uses Linus's first-person voice. Project status and links describe the published record, not live availability checks. Related coursework links are published connections to explore, not evidence that a project was a course assignment or that a course caused a design choice.",
+    "Source text uses Linus's first-person voice. Project status and links describe the published record, not live availability checks. Project links in course records identify work completed for that course. The portfolio note describes the course topic.",
     ...chunks.map((chunk, index) => formatSource(chunk, sources[index].citation)),
   ].join("\n\n");
   const estimatedTokens = estimateTokens(context);

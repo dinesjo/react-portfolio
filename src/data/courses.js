@@ -1,3 +1,5 @@
+import { projectRecords } from "./projectRecords.js";
+
 export const courses = [
   { code: "SF1671", name: "Mathematics, Basic course, with Discrete Mathematics", year: 1 },
   { code: "DA1600", name: "Writing in the Engineering Profession", year: 1 },
@@ -73,7 +75,7 @@ export const courses = [
     name: "Degree Project in Computer Science and Engineering (30 credits)",
     year: 5,
     featuredOrder: 1,
-    featuredNote: "Master’s thesis on knowledge graph question answering",
+    featuredNote: "Knowledge graph question answering",
   },
 ];
 
@@ -84,21 +86,21 @@ export const featuredCourses = courses
   .filter((course) => course.featuredNote)
   .sort((a, b) => a.featuredOrder - b.featuredOrder);
 
-// Published connections to explore, rather than claims that a course caused a project.
-export const courseRelatedWork = {
-  DD2525: [{ id: "deserialization-security", title: "Python Deserialization Security", note: "Group demonstrations of unsafe pickle deserialization and the limits of HMAC integrity checks." }],
-  DH2643: [{ id: "taskeroo", title: "Taskeroo", note: "Group coursework creating a shared Kanban app with GitHub and Google Calendar integrations." }],
-  DD2528: [{ id: "warehouse-simulation", title: "Autonomous Warehouse Simulation", note: "Group simulation of warehouse robots, route planning, conveyor handoffs, and battery-aware scheduling." }],
-  DA231X: [{ id: "master-thesis-kgqa", title: "Knowledge Graph QA", note: "Comparing retrieval pipelines and a SPARQL graph agent at Traton." }],
-  DD2497: [{ id: "s3k-interrupts", title: "S3K Interrupt Capabilities", note: "Group project extending S3K with capability-controlled interrupt handling." }],
-  DD2480: [
-    { id: "ci-server", title: "Continuous Integration Server", note: "Group coursework building a Java webhook, build, test, and commit-status pipeline." },
-    { id: "snuskoll", title: "SnusKoll", note: "API boundaries and authorization contract tests in a personal project." },
-  ],
-  DD2395: [{ id: "snuskoll", title: "SnusKoll", note: "Authentication and access to personal data." }],
-  DD2380: [{ id: "master-thesis-kgqa", title: "Knowledge Graph QA", note: "Comparing answer quality across AI approaches." }],
-  DD2350: [{ id: "pathvis-react", title: "Pathfinding Visualizer", note: "Exploring how search algorithms find a route." }],
-  DH2642: [{ id: "fittrackr", title: "FitTrackr", note: "A React fitness tracker with shared application state." }],
+// Only work completed for the named course belongs here. A shared topic is insufficient.
+function courseProject(id, label = "Course project") {
+  const project = projectRecords.find((record) => record.id === id);
+  if (project?.context !== "Academic") throw new Error(`Invalid course project: ${id}`);
+  return { id, title: project.title, label };
+}
+
+export const courseProjects = {
+  DH2642: [courseProject("fittrackr")],
+  DD2525: [courseProject("deserialization-security")],
+  DD2480: [courseProject("ci-server")],
+  DH2643: [courseProject("taskeroo")],
+  DD2528: [courseProject("warehouse-simulation")],
+  DD2497: [courseProject("s3k-interrupts")],
+  DA231X: [courseProject("master-thesis-kgqa", "Master’s thesis")],
 };
 
 const colorMap = {

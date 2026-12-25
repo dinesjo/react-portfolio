@@ -81,7 +81,7 @@ async (page) => {
         const bounds = element.getBoundingClientRect();
         return bounds.width > 0 && (bounds.left < -1 || bounds.right > viewportWidth + 1);
       });
-      const clippedText = [...document.querySelectorAll("main p, main h1, main h2, main h3, main h4, main th, main td, main .education-code, main a, main button:not(.work-image-trigger), nav a")]
+      const clippedText = [...document.querySelectorAll("main p, main h1, main h2, main h3, main h4, main th, main td, main .education-code, .education-list li, main a, main button:not(.work-image-trigger), nav a")]
         .filter((element) => visible(element) && element.clientWidth > 1 &&
           !element.closest(".sr-only") && element.scrollWidth > element.clientWidth + 2);
       return {
@@ -152,6 +152,10 @@ async (page) => {
     }
 
     await checkLargerText("Portfolio", true);
+    await page.setViewportSize({ width: 832, height: 900 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+    await checkLayout("Coursework at tablet width with 200% text");
+    await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
 
     // The viewer must stay dismissible on both portrait and short landscape screens.
     for (const [width, height] of viewerSizes) {
@@ -178,6 +182,11 @@ async (page) => {
 
     await page.goto(`${baseUrl}#/projects`);
     await page.locator(".archive-row").first().waitFor();
+    for (const [width, height] of viewports) {
+      await page.setViewportSize({ width, height });
+      await checkLayout(`Collapsed archive ${width}×${height}`);
+    }
+    await checkLargerText("Collapsed archive");
     await page.locator(".archive-row").evaluateAll((rows) => rows.forEach((row) => { row.open = true; }));
     const caseRoutes = await page.locator('.archive-row a[href^="#/work/"]')
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
@@ -199,7 +208,7 @@ async (page) => {
       await checkImageLoading();
     }
     assert(runtimeErrors.length === 0, `Browser errors: ${runtimeErrors.join("; ")}`);
-    return { viewports: viewports.length, caseStudies: caseRoutes.length, layoutChecks: viewports.length * (caseRoutes.length + 2), largerTextChecks: 12 * (caseRoutes.length + 2), artworkChecks: viewports.length + 12, imageLoadingChecks: caseRoutes.length, viewerChecks: viewerSizes.length, runtimeErrors };
+    return { viewports: viewports.length, caseStudies: caseRoutes.length, layoutChecks: viewports.length * (caseRoutes.length + 3), largerTextChecks: 12 * (caseRoutes.length + 3), artworkChecks: viewports.length + 12, imageLoadingChecks: caseRoutes.length, viewerChecks: viewerSizes.length, runtimeErrors };
   } finally {
     await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
     page.off("pageerror", onPageError);

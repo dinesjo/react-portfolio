@@ -85,8 +85,9 @@ and comparison point, but they are no longer imported by the live server.
 
 The assistant answers from the same shared data that renders the page. Project
 facts come from `src/data/projectRecords.js` and referenced case studies; courses,
-highlight order/notes, and related-work links come from `src/data/courses.js`;
-profile facts come from `src/data/profile.js`. Update the facts there once and
+highlight notes, and confirmed course projects come from `src/data/courses.js`;
+profile facts come from `src/data/profile.js`. Only link work completed for that
+course. Keep projects that merely share a topic in the archive. Update the facts there once and
 both the page and ASK receive them. There is no separate project list to maintain
 in the model instructions. ASK does not crawl linked sites, inspect screenshots,
 or read text that exists only in README/design notes.

@@ -28,6 +28,12 @@ const getResponsiveCandidates = (project, variant, fallbackSrc) => getResponsive
   urls: projectImageUrls, dimensions: projectImageDimensions,
 });
 
+// Decorative within a named project link, without a second image viewer control.
+export function ProjectThumbnail({ project }) {
+  const [thumbnail] = getResponsiveCandidates(project, "card", project.image);
+  return <img src={thumbnail?.src || project.image} width="480" height="300" alt="" loading="lazy" decoding="async" />;
+}
+
 const normalizeImages = (project) => {
   if (Array.isArray(project.images) && project.images.length > 0) {
     return project.images.map((image) => {

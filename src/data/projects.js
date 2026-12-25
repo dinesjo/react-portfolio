@@ -194,3 +194,12 @@ const featuredOrder = ["ai-diary", "master-thesis-kgqa", "vim", "snuskoll"];
 export const featuredProjects = projects
   .filter((project) => project.priority === 1)
   .sort((a, b) => featuredOrder.indexOf(a.id) - featuredOrder.indexOf(b.id));
+
+// Alternate product screenshots with the illustrated systems projects.
+const previewOrder = [
+  "logportal", "warehouse-simulation", "bibellandskap",
+  "s3k-interrupts", "taskeroo", "ci-server",
+];
+export const archivePreviews = previewOrder
+  .map((id) => projects.find((project) => project.id === id && project.priority !== 1))
+  .filter(Boolean);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { portfolioChunks } from "./corpus.js";
-import { courseRelatedWork, courses } from "../src/data/courses.js";
+import { courseProjects, courses } from "../src/data/courses.js";
 import { projectRecords } from "../src/data/projectRecords.js";
 import { profile } from "../src/data/profile.js";
 import { createChatPayload } from "./ollama.js";
@@ -44,6 +44,9 @@ test("carries every project's published facts into ASK with its own citation", (
     const block = context.split(`[${source.citation}]\n`)[1].split(`[/${source.citation}]`)[0];
     assert.ok(block.includes(project.title), `Missing title for ${project.id}`);
     assert.ok(block.includes(project.description), `Missing description for ${project.id}`);
+    for (const technology of project.technologies) {
+      assert.ok(block.includes(technology), `Missing ${technology} for ${project.id}`);
+    }
     if (project.organization) assert.ok(block.includes(`Organization: ${project.organization}.`));
     if (project.featuredDescription) {
       assert.ok(block.includes(project.featuredDescription), `Missing featured summary for ${project.id}`);
@@ -80,7 +83,7 @@ test("carries the published introduction and background into ASK", () => {
   const block = context.split(`[${source.citation}]\n`)[1].split(`[/${source.citation}]`)[0];
   const employment = `${profile.role} at ${profile.employment.employer} since ${profile.employment.start}`;
   const { degree, programme, period } = profile.education;
-  for (const text of [employment, profile.employment.dailyWork, profile.headline, profile.summary,
+  for (const text of [employment, profile.employment.dailyWork, profile.employment.scope, profile.headline, profile.summary,
     profile.about, profile.interests, degree, programme, period]) {
     assert.ok(block.includes(text), `Missing published profile fact: ${text}`);
   }
@@ -92,7 +95,7 @@ test("carries the published introduction and background into ASK", () => {
   }
 });
 
-test("carries every course, highlight, and related-work connection into ASK", () => {
+test("carries every course, highlight, and labelled course project into ASK", () => {
   const { context, sources } = buildFullPortfolioContext();
 
   for (const course of courses) {
@@ -108,10 +111,9 @@ test("carries every course, highlight, and related-work connection into ASK", ()
     } else {
       assert.doesNotMatch(line, /highlighted coursework/);
     }
-    for (const related of courseRelatedWork[course.code] ?? []) {
-      assert.ok(line.includes(related.note), `Missing related-work note for ${course.code}`);
-      assert.ok(line.includes(`#project-${related.id}`), `Missing project link for ${course.code}`);
-      assert.ok(sources.some((item) => item.id === `project:${related.id}`));
+    for (const { label, title, id } of courseProjects[course.code] ?? []) {
+      assert.ok(line.includes(`${label}: ${title} (#project-${id})`), `Missing project for ${course.code}`);
+      assert.ok(sources.some((item) => item.id === `project:${id}`));
     }
   }
 });

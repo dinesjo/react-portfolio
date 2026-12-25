@@ -21,18 +21,17 @@ function EmployerHistory({ employer, roles }) {
           </li>
         ))}
       </ul>
-      <ul className="experience-projects" aria-label={`Projects at ${employer}`}>
+      <div className="experience-projects">
+        <span>Projects at {employer}</span>
         {projects.map((project) => (
-          <li key={project.id}>
-            <a
-              className="experience-link"
-              href={project.caseStudy ? `#/work/${project.id}` : `#project-${project.id}`}
-            >
-              {project.title} <FiArrowRight aria-hidden="true" />
-            </a>
-          </li>
+          <a key={project.id}
+            className="experience-link"
+            href={project.caseStudy ? `#/work/${project.id}` : `#project-${project.id}`}
+          >
+            {project.title} <FiArrowRight aria-hidden="true" />
+          </a>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
@@ -56,6 +55,7 @@ export default function Experience() {
           </div>
           <p className="experience-focus">{role}</p>
           <p className="experience-scope">{employment.dailyWork}</p>
+          <p className="experience-scope">{employment.scope}</p>
 
           {previousEmployers.map(({ employer, roles }) => (
             <EmployerHistory key={employer} employer={employer} roles={roles} />

@@ -1,12 +1,18 @@
 import { FiArrowRight, FiArrowUpRight, FiMinus, FiPlus } from "react-icons/fi";
 import {
-  courseRelatedWork,
+  courseProjects,
   courses,
   featuredCourses,
   getCoursesByYear,
   studyYears,
 } from "../data/courses";
 import { profile } from "../data/profile";
+import { projectRecords } from "../data/projectRecords";
+
+const theses = [
+  { label: "Master’s thesis", id: "master-thesis-kgqa" },
+  { label: "Bachelor’s thesis", id: "bachelor" },
+];
 
 function CourseList({ entries, highlights = false }) {
   return (
@@ -23,13 +29,11 @@ function CourseList({ entries, highlights = false }) {
               {course.optional && <em> (elective)</em>}
             </p>
             {highlights && <p className="education-note">{course.featuredNote}</p>}
-            {courseRelatedWork[course.code]?.map((related) => (
-              <div key={related.id}>
-                {highlights && <p className="education-note">{related.note}</p>}
-                <a className="experience-link" href={`#project-${related.id}`}>
-                  {related.title} <FiArrowRight aria-hidden="true" />
-                </a>
-              </div>
+            {courseProjects[course.code]?.map(({ id, title, label }) => (
+              <a key={id} className="education-project" href={`#project-${id}`}>
+                <span className="education-project-label">{label}</span>
+                <span className="education-project-title">{title} <FiArrowRight aria-hidden="true" /></span>
+              </a>
             ))}
           </div>
         </li>
@@ -67,12 +71,13 @@ export default function Coursework() {
         <p className="experience-focus">{degree}</p>
         <p className="experience-scope" lang="sv">{programme}</p>
         <div className="education-theses">
-          <a className="experience-link" href="#/work/master-thesis-kgqa">
-            Master’s thesis <FiArrowRight aria-hidden="true" />
-          </a>
-          <a className="experience-link" href="#/work/bachelor">
-            Bachelor’s thesis <FiArrowRight aria-hidden="true" />
-          </a>
+          {theses.map(({ label, id }) => (
+            <a key={id} href={`#/work/${id}`}>
+              <span>{label}</span>
+              <strong>{projectRecords.find((project) => project.id === id).title}</strong>
+              <FiArrowRight aria-hidden="true" />
+            </a>
+          ))}
         </div>
         <details className="education-disclosure">
           <CourseSummary>Course highlights</CourseSummary>

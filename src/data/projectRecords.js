@@ -8,8 +8,8 @@ export const projectRecords = [
     description:
       "A speech-first work diary for Bravida technicians, using Azure Speech transcription and LLM summaries to turn short spoken check-ins into structured daily notes.",
     featuredDescription:
-      "I built a tool that turns spoken updates into daily notes for Bravida technicians to review before saving.",
-    technologies: ["React", "Material UI", "TypeScript", "Azure", "Azure Speech"],
+      "I built a voice diary with input from field technicians. They review each AI-generated draft before it becomes part of the work record.",
+    technologies: ["React", "TypeScript", "Azure Speech", "Material UI", "Azure"],
     methods: ["Field reporting", "Speech-to-text", "LLM summaries"],
     category: "Web",
     context: "Professional",
@@ -32,8 +32,8 @@ export const projectRecords = [
     description:
       "A Blazor and ASP.NET PWA for browsing, rating, and saving snus products, with Supabase-backed auth/data, search filters, social reviews, favorites, and wishlists.",
     featuredDescription:
-      "A full-stack app I built for friends to browse snus, keep personal ratings and share reviews.",
-    technologies: ["ASP.NET", "Blazor", "C#", "Supabase", "SQL", "Tailwind CSS", "Docker"],
+      "I built a snus catalog for friends to share reviews and keep personal lists. API contract tests check which fields a public review exposes.",
+    technologies: ["C#", "ASP.NET", "Blazor", "Supabase", "SQL", "Tailwind CSS", "Docker"],
     methods: ["Product discovery", "Personal ratings", "Social reviews"],
     category: "Web",
     context: "Personal",
@@ -57,8 +57,8 @@ export const projectRecords = [
     description:
       "Master’s thesis comparing dense RAG, hybrid lexical-semantic RAG, and a bounded SPARQL graph agent for truck-component compatibility questions over Traton’s MAZE knowledge graph.",
     featuredDescription:
-      "In my master’s thesis, hybrid retrieval correctly judged truck component compatibility on 96.4% of 280 benchmark questions.",
-    technologies: ["Python", "SPARQL", "GraphDB", "Qdrant", "Amazon Bedrock"],
+      "I compared three ways to check truck component compatibility for my master’s thesis. Adding keyword search raised accuracy from 77.1% to 96.4% on a 280-question benchmark.",
+    technologies: ["Python", "SPARQL", "Qdrant", "GraphDB", "Amazon Bedrock"],
     methods: ["Knowledge graphs", "RAG", "Hybrid retrieval", "LLM evaluation", "Text-to-SPARQL"],
     category: "Research",
     context: "Academic",
@@ -253,13 +253,13 @@ export const projectRecords = [
     id: "vim",
     caseStudy: caseStudies.vim,
     featuredDescription:
-      "A browser-based trainer for practicing Vim commands with a live editor, visual feedback and guided examples.",
+      "I paired a live editor with a keyboard that explains each Vim command as you type. You can try 40 guided examples or edit your own code.",
     featured: true,
     timeline: { start: "2025-07", end: null },
     title: "Interactive Vim Motions Guide",
     description:
       "Interactive browser-based Vim trainer with a real CodeMirror editing buffer, visual command guidance, guided examples, and syntax-aware playgrounds for eight languages.",
-    technologies: ["HTML", "CSS", "JavaScript"],
+    technologies: ["JavaScript", "CodeMirror 6", "CSS", "HTML"],
     methods: ["Keyboard training", "Developer education"],
     category: "Web",
     context: "Personal",
