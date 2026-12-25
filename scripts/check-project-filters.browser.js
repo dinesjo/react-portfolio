@@ -15,6 +15,14 @@ async (page) => {
   })));
   const filters = page.locator(".archive-filters");
   const active = filters.locator('[aria-current="page"]');
+  const checkIcons = async (labels) => {
+    assert(await labels.evaluateAll((items) => items.length > 0 && items.every((item) => {
+      const icon = item.querySelector('.context-icon[aria-hidden="true"]');
+      return icon && icon.getBoundingClientRect().width > 0 && getComputedStyle(icon).transform === "none";
+    })), "Expected a visible, stationary category icon with a separate text label");
+  };
+  await checkIcons(filters.getByRole("link"));
+  await checkIcons(rows.locator(".archive-kind"));
   const select = async (label) => {
     await filters.getByRole("link", { name: label, exact: true }).click();
     await active.filter({ hasText: label }).waitFor();
@@ -39,6 +47,7 @@ async (page) => {
       "Returned row is obscured by the sticky header");
   };
   await study.locator("summary").click();
+  await checkIcons(study.locator(".archive-kind"));
   await visit();
   await page.goBack();
   await checkReturn();
@@ -58,6 +67,7 @@ async (page) => {
       `Back lost focus or hid the link behind navigation: ${await link.innerText()}`);
   };
   const shortcuts = await page.locator(".archive-shortcuts a").all();
+  await checkIcons(page.locator(".archive-shortcuts a, .archive-gallery a"));
   assert(shortcuts.length === new Set(inventory.map((entry) => entry.context)).size, "Missing a category shortcut");
   for (const link of [page.locator("#all-work"), page.locator("#browse-all"), ...shortcuts]) {
     const filter = shortcuts.includes(link) ? await link.locator(":scope > span").innerText() : "All";
@@ -78,6 +88,7 @@ async (page) => {
     seen.add(id);
     assert((await link.textContent()).includes(entry.title) && await link.locator("small").innerText() === entry.stack,
       `Mismatched preview for ${id}`);
+    assert((await link.locator(".sr-only").textContent()).includes(entry.context), `Missing accessible category for ${id}`);
     await link.press("Enter");
     const row = page.locator(`#${id}[open]`);
     await row.waitFor();

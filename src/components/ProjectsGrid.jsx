@@ -1,4 +1,5 @@
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiPlus } from "react-icons/fi";
+import { LuBriefcase, LuGraduationCap, LuLayoutGrid, LuUser } from "react-icons/lu";
 import { archivePreviews, featuredProjects, projects } from "../data/projects";
 import { archiveHref, projectContexts } from "../utils/portfolioNavigation";
 import { compareProjectRecency } from "../utils/projectOrdering";
@@ -10,6 +11,18 @@ const orderedProjects = [
   ...projects.filter((project) => project.priority === 2).sort(compareProjectRecency),
   ...projects.filter((project) => project.priority === 3),
 ];
+
+const contextIcons = {
+  All: LuLayoutGrid,
+  Professional: LuBriefcase,
+  Personal: LuUser,
+  Academic: LuGraduationCap,
+};
+
+function ContextIcon({ name }) {
+  const Icon = contextIcons[name];
+  return Icon ? <Icon className="context-icon" aria-hidden="true" /> : null;
+}
 
 function projectsIn(filter) {
   return filter === "All" ? orderedProjects : orderedProjects.filter((item) => item.context === filter);
@@ -51,6 +64,7 @@ export function ArchivePreview() {
         <nav className="archive-shortcuts" aria-label="Browse projects by context">
           {projectContexts.filter((name) => name !== "All").map((name) => (
             <a key={name} id={`browse-${name}`} href={archiveHref(name)} onClick={rememberOrigin}>
+              <ContextIcon name={name} />
               <span>{name}</span>
               <strong>{projectsIn(name).length}<span className="sr-only"> projects</span></strong>
               <FiArrowRight aria-hidden="true" />
@@ -63,7 +77,13 @@ export function ArchivePreview() {
           <li key={project.id}>
             <a id={`preview-${project.id}`} href={archiveHref("All", project.id)} onClick={rememberOrigin}>
               <span className="archive-thumbnail"><ProjectThumbnail project={project} /></span>
-              <span><span className="preview-title">{project.title}</span><small>{stackPreview(project)}</small></span>
+              <span>
+                <span className="preview-title">{project.title}</span>
+                <span className="sr-only">, {project.context} project, </span>
+                <small title={`${project.context} project`}>
+                  <ContextIcon name={project.context} />{stackPreview(project)}
+                </small>
+              </span>
               <FiArrowRight aria-hidden="true" />
             </a>
           </li>
@@ -106,7 +126,7 @@ function ProjectRow({ project, filter }) {
     <details className="archive-row" id={`project-${project.id}`} tabIndex={-1}>
       <summary>
         <span className="archive-meta">
-          <span className="archive-kind">{project.context}</span>
+          <span className="archive-kind"><ContextIcon name={project.context} />{project.context}</span>
           <span className="archive-date">{project.date.replace(" - ", " – ")}</span>
         </span>
         <h2>{project.title}</h2>
@@ -137,7 +157,9 @@ export function ProjectArchive({ filter }) {
       <h1 className="editorial-title" id="archive-title">Project archive<span>.</span></h1>
       <nav aria-label="Filter projects" className="archive-filters">
         {projectContexts.map((name) => (
-          <a key={name} href={archiveHref(name)} aria-current={name === filter ? "page" : undefined}>{name}</a>
+          <a key={name} href={archiveHref(name)} aria-current={name === filter ? "page" : undefined}>
+            <ContextIcon name={name} />{name}
+          </a>
         ))}
         <span role="status">
           {visible.length} {filter !== "All" && `${filter.toLowerCase()} `}{visible.length === 1 ? "project" : "projects"}
